@@ -7,6 +7,8 @@ npm install
 npm start      # runs the app
 npm test       # quick tests, run them before a pull request
 npm run smoke  # Windows only: real downloads, voice and hearing
+npm run voices # Windows only: lets every voice speak
+npm run demo   # builds the browser demo in docs/demo
 npm run site   # copies the welcome page to docs/ after you changed it
 ```
 

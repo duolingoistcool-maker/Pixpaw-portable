@@ -133,6 +133,7 @@ test('several commands in one sentence', () => {
   assert.deepEqual(ids('open spotify, open folder, change to claude'), ['app', 'folder', 'focus']);
   assert.deepEqual(ids('Öffne Discord, Chrome und Blender'), ['app', 'app', 'app']);
   assert.deepEqual(ids('open discord and then play lofi and set volume to 30'), ['app', 'play', 'volume']);
+  assert.deepEqual(ids('Öffne Discord, spiel Lofi und Lautstärke auf 30'), ['app', 'play', 'volume']);
   assert.deepEqual(ids('notiere Milch, Eier und Brot'), ['note']);
   assert.deepEqual(ids('search for space and time'), ['search']);
   assert.deepEqual(ids('Erzähl mir was über Katzen und Hunde'), []);

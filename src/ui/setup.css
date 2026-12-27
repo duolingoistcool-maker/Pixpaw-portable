@@ -72,3 +72,12 @@ input[type=range] { accent-color: var(--ink); width: 180px; }
 .level { flex: 1; max-width: 280px; height: 20px; border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; } .level i { display: block; height: 100%; width: 0; background: #59b36a; }
 .heard { margin: 4px 0 14px; min-height: 26px; user-select: text; }
 .commands h2 { font: 26px/1.1 Pixel, sans-serif; margin: 20px 0 6px; } .commands ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 20px; } .commands li { color: var(--soft); user-select: text; }
+
+@media (max-width: 720px) {
+  body { grid-template-columns: 1fr; grid-template-rows: 96px 1fr; }
+  aside { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0 14px; }
+  aside #body { width: 85px; height: 80px; } aside #shadow { display: none; } #tag { margin: 0; } #lang { position: static; margin-left: auto; }
+  main { border-left: 0; border-top: 3px solid var(--ink); } nav { padding: 0 14px; overflow-x: auto; } nav button { flex: none; } #view { padding: 18px 14px; } footer { padding: 12px 14px; }
+  .field { grid-template-columns: 1fr; gap: 5px; } .looks { grid-template-columns: repeat(3, 1fr); } .commands ul { grid-template-columns: 1fr; } .coats, .slide { flex-wrap: wrap; }
+  .jobs li { grid-template-columns: 1fr 70px 96px; gap: 8px; } .voices li { flex-wrap: wrap; } .voices .who { min-width: 120px; }
+}

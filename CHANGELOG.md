@@ -3,7 +3,8 @@
 ## 0.4.0
 - Welcome page with privacy policy and terms before anything starts
 - Protection for personal data: asks and warns
-- Fixed: some voices such as Thorsten (medium) stayed silent on Windows
+- Fixed: some voices such as Thorsten (medium) stayed silent on Windows. All 188 voices in the list were checked there, and every download is tested
+- Browser demo in docs/demo for trying Pixpaw on a phone
 - Speech recognition is about three times as fast
 - "Again", "What did you say?" and "Close it"; commands are part of the conversation
 

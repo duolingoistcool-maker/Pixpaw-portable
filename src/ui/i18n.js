@@ -1,6 +1,7 @@
 (function (root) {
   const T = {
     en: {
+      voiceBroken: 'This voice does not work on your PC. Please choose another one.',
       legal: 'Privacy and terms', guard: 'Protect personal data', guardHint: 'Before {name} shows or reads things like your IP, notes, copied text or screen, it always asks. It also warns when personal data would go online.', personalHead: 'Personal data', leakOnline: 'Contains {kinds}. This would go to the internet!', leakSaved: 'Contains {kinds}. This would be saved unencrypted!', hasSecrets: 'There is something confidential in that text: {kinds}. I would rather not touch it. You can turn this protection off in the settings.',
       dataKinds: { email: 'an e-mail address', phone: 'a phone number', iban: 'a bank account number', card: 'a card number', ip: 'an IP address', key: 'a secret key', password: 'a password' },
       stepLook: 'Looks', lookHead: 'What should {name} look like?', trust: 'Allow everything', trustHint: 'Then {name} acts at once. Dangerous things such as shutting down or emptying the recycle bin still ask first.', always: 'Always allow', warnMany: '{name} wants to do {n} things:', didAll: 'All done!',
@@ -41,6 +42,7 @@
       show: 'Show pet', hide: 'Hide pet', mute: 'Mute', settings: 'Settings', quit: 'Quit', forget: 'New conversation', send: 'Send', micButton: 'Speak',
     },
     de: {
+      voiceBroken: 'Diese Stimme funktioniert auf deinem PC nicht. Bitte wähl eine andere.',
       legal: 'Datenschutz und Bedingungen', guard: 'Persönliche Daten schützen', guardHint: 'Bevor {name} zum Beispiel deine IP, Notizen, kopierten Text oder den Bildschirm zeigt oder liest, fragt es immer. Es warnt auch, wenn persönliche Daten ins Internet gehen würden.', personalHead: 'Persönliche Daten', leakOnline: 'Enthält {kinds}. Das würde ins Internet gehen!', leakSaved: 'Enthält {kinds}. Das würde unverschlüsselt gespeichert!', hasSecrets: 'In dem Text steht etwas Vertrauliches: {kinds}. Das fasse ich lieber nicht an. Du kannst den Schutz in den Einstellungen ausschalten.',
       dataKinds: { email: 'eine E-Mail-Adresse', phone: 'eine Telefonnummer', iban: 'eine Kontonummer', card: 'eine Kartennummer', ip: 'eine IP-Adresse', key: 'einen geheimen Schlüssel', password: 'ein Passwort' },
       stepLook: 'Aussehen', lookHead: 'Wie soll {name} aussehen?', trust: 'Alles erlauben', trustHint: 'Dann legt {name} sofort los. Bei Gefährlichem wie Herunterfahren oder Papierkorb leeren wirst du trotzdem gefragt.', always: 'Immer erlauben', warnMany: '{name} möchte {n} Dinge tun:', didAll: 'Alles erledigt!',
