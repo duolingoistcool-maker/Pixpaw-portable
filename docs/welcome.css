@@ -44,3 +44,4 @@ footer label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
 .buttons { display: flex; gap: 12px; margin-left: auto; flex-wrap: wrap; }
 @media (max-width: 760px) { h1 { font-size: 36px; } .skills, .may { grid-template-columns: 1fr; } .row canvas:nth-child(1), .row canvas:nth-child(7), .row canvas:nth-child(2) { display: none; } .big { padding-right: 0; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+@media (max-width: 520px) { footer { padding: 9px 14px 12px; gap: 8px; } footer label { line-height: 1.1; padding: 3px 0; } .buttons { margin: 0; width: 100%; gap: 8px; } .buttons > * { flex: 1; text-align: center; padding: 7px 8px; line-height: 1.1; } }

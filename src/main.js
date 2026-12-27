@@ -179,6 +179,14 @@ async function language() {
 const ownLang = () => { const v = (store.data.voice || '').slice(0, 2); return v === 'de' || v === 'en' ? v : store.data.ui; };
 const say = (key, vars) => I18n.make(ownLang())(key, vars);
 
+// A voice must never go silent without a word about it.
+let voiceWarned = null;
+function brokenVoice(err) {
+  console.error(err);
+  if (voiceWarned !== store.data.voice && Notification.isSupported()) { voiceWarned = store.data.voice; new Notification({ title: store.data.name, body: t('voiceBroken') }).show(); }
+  return null;
+}
+
 // One answer of the pet: sends text and sound sentence by sentence.
 function newReply(id) {
   stopChat();
@@ -196,7 +204,7 @@ function newReply(id) {
     speech = speech.then(async () => {
       if (job.signal.aborted) return;
       spoken.push(text);
-      send({ text, wav: withVoice && !job.silent ? await piper.say(voice, text).catch(() => null) : null });
+      send({ text, wav: withVoice && !job.silent ? await piper.say(voice, text).catch(brokenVoice) : null });
     });
   });
   return {
@@ -614,6 +622,7 @@ async function finish(choice) {
         const v = (await voiceList()).find((x) => x.key === voice);
         if (!v) throw new Error(`Unknown voice: ${voice}`);
         await piper.installVoice(v, p);
+        if (!(await piper.works(voice))) { await piper.removeVoice(voice); throw new Error(t('voiceBroken')); }
       });
     }
     if (mic && process.platform === 'win32') await step('mic', !whisper.upToDate(), (p) => whisper.install(p));
@@ -655,6 +664,7 @@ function wire() {
     const send = (done, total) => tell(setupWin, 'voice-progress', { key, done, total });
     if (!piper.engineReady()) await piper.installEngine();
     await piper.installVoice((await voiceList()).find((v) => v.key === key), send);
+    if (!(await piper.works(key))) { await piper.removeVoice(key); throw new Error(t('voiceBroken')); }
     return state();
   });
   handle('voice-remove', async (key) => { await piper.removeVoice(key); if (store.data.voice === key) store.set({ voice: null }); broadcast(); return state(); });

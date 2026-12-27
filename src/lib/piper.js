@@ -21,6 +21,9 @@ function usableConfig(config) {
   return { ...config, phoneme_id_map: Object.fromEntries(Object.entries(map).filter(([k]) => [...k].length === 1)) };
 }
 
+// These need a newer Piper and stay silent. Checked with: npm run voices
+const SILENT = ['st_ZA-google-medium', 'ur_PK-fasih-medium', 'xh_ZA-google-medium', 'zh_CN-xiao_ya-medium'];
+
 // voices.json -> what the voice list needs.
 function readCatalog(json) {
   return Object.values(json).map((v) => {
@@ -40,7 +43,7 @@ function readCatalog(json) {
       card: path.posix.dirname(onnx) + '/MODEL_CARD',
       files: names.filter((f) => /\.onnx(\.json)?$/.test(f)).map((f) => ({ path: f, md5: v.files[f].md5_digest })),
     };
-  }).filter((v) => v && /^[\w-]+$/.test(v.key));
+  }).filter((v) => v && /^[\w-]+$/.test(v.key) && !SILENT.includes(v.key));
 }
 
 class Piper {
@@ -128,13 +131,31 @@ class Piper {
     this.waiting = waiting;
   }
 
-  // Returns the sentence as WAV data.
+  // Returns the sentence as WAV data. If the voice hangs or crashes, it is
+  // started again once before giving up.
   async say(key, text) {
+    try { return await this.speak(key, text); } catch (err) {
+      console.error(`${key}: ${err.message}, trying again`);
+      if (this.key === key) this.stop();
+      return this.speak(key, text);
+    }
+  }
+
+  // After a download: does this voice really make a sound here?
+  async works(key) {
+    const wav = await this.say(key, '1, 2, 3.').catch(() => null);
+    return Boolean(wav && wav.length > 4000);
+  }
+
+  async speak(key, text) {
     this.use(key);
     const line = text.replace(/\s+/g, ' ').trim();
     if (!line) return null;
+    const proc = this.proc;
     const file = await new Promise((resolve, reject) => {
-      this.waiting.push({ resolve, reject });
+      const timer = setTimeout(() => proc.kill(), 20000); // the exit rejects every waiting sentence
+      const end = (fn) => (value) => { clearTimeout(timer); fn(value); };
+      this.waiting.push({ resolve: end(resolve), reject: end(reject) });
       this.proc.stdin.write(line + '\n');
     });
     const full = path.resolve(this.dir, file);

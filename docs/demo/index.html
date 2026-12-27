@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Pixpaw auf dem Handy testen</title>
+<meta name="claude:search" content="Interactive demo of Pixpaw, a talking pixel pet for the Windows desktop. It shows a make-believe PC desktop with taskbar, windows and a start menu in the browser, so the pet can be tried on a phone. Set up a cat, dog or other pet, chat with it, give it commands and see its feelings.">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+<div id="desk">
+  <div id="wall" aria-hidden="true"></div>
+  <p id="note"></p>
+  <div id="icons"></div>
+  <div id="windows"></div>
+  <div id="start" hidden></div>
+  <div id="tray" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="volume" hidden><span></span><div><i></i></div><b></b></div>
+  <nav id="bar"><button id="startBtn" aria-label="Start"></button><div id="tasks"></div><button id="petBtn" aria-label="Pixpaw" hidden></button><span id="clock"></span></nav>
+  <iframe id="pet" title="Pixpaw" hidden></iframe>
+  <div id="dim" aria-hidden="true"></div>
+  <div id="cover" hidden></div>
+</div>
+<script src="sprites.js"></script><script src="i18n.js"></script><script src="brain.js"></script><script src="desktop.js"></script>
+</body>
+</html>

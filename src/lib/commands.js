@@ -341,7 +341,7 @@ function parse(text, ctx = {}) {
 
 // Several commands in one sentence: "open Discord, then the downloads and play lofi".
 const JOINT = /((?:[,;]|[.!?](?=\s))\s*(?:(?:und|and|then|dann|danach|also|außerdem|plus)\s+)*|\s+(?:und dann|and then|und danach|and after that|danach|dann|then|und|and|plus)\s+)/iu;
-const VERB = /^(?:mach|stell|schalt|öffne|zeig|spiel|start|schließ|beend|setz|dreh|such|find|wechs|sperr|leer|fahr|erinner|notier|merk|lies|übersetz|korrigier|fass|timer|lauter|leiser|geh|werd|tanz|turn|set|show|open|play|close|quit|switch|change|search|google|look|lock|mute|pause|remind|note|remember|take|empty|shut|restart|launch|run|go|read|translate|skip|next|be|become|dance)/iu;
+const VERB = /^(?:mach|stell|schalt|öffne|zeig|spiel|start|schließ|beend|setz|dreh|such|find|wechs|sperr|leer|fahr|erinner|notier|merk|lies|übersetz|korrigier|fass|timer|lauter|leiser|geh|werd|tanz|turn|set|show|open|play|close|quit|switch|change|search|google|look|lock|mute|pause|remind|note|remember|take|empty|shut|restart|launch|run|go|read|translate|skip|next|be|become|dance|lautstärke|volume|helligkeit|brightness|weck|wake|screenshot|dunkelmodus|dark ?mode|light ?mode|nächste|vorige)/iu;
 const FREE = ['search', 'note', 'remind', 'play', 'find', 'remember', 'translateWeb', 'route', 'weather', 'lookScreen', 'lookClip'];
 function parseAll(text, ctx = {}) {
   const parts = text.trim().replace(/[.!?…]+$/u, '').split(JOINT);

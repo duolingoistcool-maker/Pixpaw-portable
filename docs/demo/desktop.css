@@ -1,0 +1,37 @@
+@import url(font.css);
+:root { --glass: #f3f6fbd9; --text: #1b1f2a; --win: #fff; --line: #d9dee8; --blue: #2f6fd0; }
+#desk.dark { --glass: #20242ee0; --text: #f2f4f8; --win: #262b36; --line: #3a404e; --blue: #7fb0f5; }
+* { box-sizing: border-box; margin: 0; min-width: 0; } [hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #1c4f7c; }
+body, button { font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+#desk { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#wall { position: absolute; inset: 0; background: radial-gradient(60% 50% at 78% 18%, #ffe3b8 0, #ffb98a 22%, transparent 60%), linear-gradient(#5f93c4, #9fc3dc 48%, #f2c9a4 70%); }
+#wall::before, #wall::after { content: ""; position: absolute; left: -20%; right: -20%; border-radius: 50%; }
+#wall::before { height: 70%; bottom: -34%; background: #3f7f86; transform: rotate(-5deg); } #wall::after { height: 56%; bottom: -32%; background: #28606d; transform: rotate(4deg); }
+.dark #wall { filter: brightness(.45) saturate(.9); }
+#note { position: absolute; right: 12px; top: 10px; max-width: 210px; text-align: right; color: #fff; font-size: 13px; line-height: 1.3; text-shadow: 0 1px 3px #0008; }
+#icons { position: absolute; left: 6px; top: 8px; display: grid; gap: 2px; }
+#icons button { width: 88px; padding: 7px 4px; border-radius: 5px; color: #fff; text-shadow: 0 1px 3px #000a; font-size: 13px; line-height: 1.2; } #icons button:hover { background: #ffffff2b; }
+.ico { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 4px; border-radius: 9px; font-size: 19px; font-weight: 600; color: #fff; text-shadow: none; } .ico canvas { image-rendering: pixelated; }
+.win { position: absolute; display: grid; grid-template-rows: 34px 1fr; background: var(--win); border: 1px solid #0003; border-radius: 9px; overflow: hidden; box-shadow: 0 14px 40px #0006; }
+.win header { display: flex; align-items: center; padding-left: 12px; background: var(--glass); font-size: 13px; } .win header span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.win header button { width: 44px; height: 34px; font-size: 15px; } .win header button:hover { background: #8883; } .win header button:last-child:hover { background: #c42b1c; color: #fff; }
+.win iframe { width: 100%; height: 100%; border: 0; display: block; background: #cfe6e4; }
+.win .body { padding: 18px; overflow: auto; font-size: 15px; } .win .body h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; overflow-wrap: anywhere; } .win .body p + p { margin-top: 8px; } .win .body a { color: var(--blue); } .win .url { background: var(--line); border-radius: 14px; padding: 5px 13px; font-size: 13px; overflow-wrap: anywhere; margin-bottom: 14px; }
+.files { list-style: none; padding: 0; } .files li { padding: 8px 2px; border-bottom: 1px solid var(--line); }
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; align-items: center; justify-content: center; gap: 3px; z-index: 40; }
+#bar button { width: 42px; height: 42px; border-radius: 6px; display: grid; place-items: center; position: relative; } #bar button:hover { background: #8882; } #bar canvas { image-rendering: pixelated; }
+#tasks { display: flex; gap: 3px; } #tasks .ico { width: 27px; height: 27px; margin: 0; font-size: 14px; border-radius: 6px; } #tasks button::after { content: ""; position: absolute; bottom: 2px; width: 14px; height: 3px; border-radius: 2px; background: var(--blue); }
+#clock { position: absolute; right: 12px; font-size: 12px; line-height: 1.25; text-align: right; white-space: pre; } #petBtn { position: absolute !important; right: 82px; }
+#start, #tray { position: absolute; bottom: 58px; background: var(--glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid #fff4; border-radius: 9px; box-shadow: 0 12px 36px #0005; z-index: 45; }
+#start { left: 50%; transform: translateX(-50%); width: min(400px, calc(100% - 24px)); padding: 18px; } #start h2 { font-size: 15px; font-weight: 600; margin-bottom: 10px; } #start div.apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } #start button { padding: 9px 2px; border-radius: 6px; font-size: 13px; } #start button:hover { background: #8882; }
+#tray { right: 10px; width: 262px; padding: 5px; } #tray button { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: space-between; text-align: left; padding: 0 12px; border-radius: 5px; } #tray button:hover { background: #8882; }
+#toast { position: absolute; right: 10px; bottom: 58px; width: min(330px, calc(100% - 20px)); background: var(--glass); border-radius: 9px; padding: 13px 16px; box-shadow: 0 10px 30px #0005; z-index: 46; } #toast b { display: block; }
+#volume { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 9px; background: var(--glass); z-index: 46; } #volume div { width: 120px; height: 4px; background: #8886; border-radius: 2px; } #volume i { display: block; height: 100%; background: var(--blue); border-radius: 2px; } #volume b { width: 2.2em; text-align: right; font-weight: 400; }
+#pet { position: absolute; border: 0; background: transparent; z-index: 50; color-scheme: normal; }
+#dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 60; transition: opacity .3s; }
+#cover { position: absolute; inset: 0; background: #000; color: #fff; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; z-index: 70; padding: 20px; } #cover.lock { background: linear-gradient(#28527a, #17324c); } #cover h2 { font-size: 64px; font-weight: 600; line-height: 1; } #cover button { color: #fff; border: 1px solid #fff8; border-radius: 6px; padding: 10px 20px; min-height: 44px; }
+#flash { position: absolute; inset: 0; background: #fff; z-index: 80; animation: flash .4s forwards; pointer-events: none; } @keyframes flash { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

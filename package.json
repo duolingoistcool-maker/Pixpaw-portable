@@ -12,7 +12,9 @@
     "icon": "node build/make-icon.js",
     "dist": "electron-builder --win --x64 --publish never",
     "smoke": "node test/smoke.js",
-    "site": "node build/make-site.js"
+    "site": "node build/make-site.js",
+    "voices": "node test/voices.js",
+    "demo": "node build/make-demo.js"
   },
   "devDependencies": {
     "electron": "45.8.2",
