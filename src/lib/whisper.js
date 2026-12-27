@@ -56,7 +56,7 @@ class Whisper {
 
   async launch() {
     const port = await freePort();
-    const threads = String(Math.max(2, Math.min(8, require('os').cpus().length >> 1)));
+    const threads = String(Math.min(8, Math.max(2, require('os').cpus().length >> 1)));
     const proc = spawn(this.exe(), ['-m', this.model(), '--host', '127.0.0.1', '--port', String(port), '-t', threads],
       { cwd: this.dir, windowsHide: true, stdio: 'ignore' });
     this.proc = proc;
@@ -72,9 +72,13 @@ class Whisper {
   }
 
   async once(url, wav, language, prompt) {
+    // Whisper always works on 30 seconds. For a short sentence most of that is
+    // silence, and leaving it out makes the answer about three times as quick.
+    const seconds = (wav.length - 44) / 32000;
+    const context = seconds > 25 ? 0 : Math.min(1500, Math.max(512, Math.ceil(seconds * 50) + 128));
     const form = new FormData();
     form.append('file', new Blob([wav], { type: 'audio/wav' }), 'speech.wav');
-    for (const [k, v] of Object.entries({ language, prompt, response_format: 'verbose_json', temperature: '0', suppress_nst: 'true' })) form.append(k, v);
+    for (const [k, v] of Object.entries({ language, prompt, response_format: 'verbose_json', temperature: '0', suppress_nst: 'true', audio_ctx: String(context) })) form.append(k, v);
     const res = await fetch(url + '/inference', { method: 'POST', body: form });
     if (!res.ok) throw new Error(`Speech recognition failed (HTTP ${res.status})`);
     const out = await res.json(); const parts = out.segments || [];

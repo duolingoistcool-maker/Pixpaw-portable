@@ -186,3 +186,8 @@ test('again and it', () => {
   assert.equal(resolve('close it', 'Discord'), 'close Discord');
   assert.equal(resolve('Das ist toll', 'Discord'), 'Das ist toll');
 });
+
+test('removes the sounds that crash Piper, and nothing else', () => {
+  const { usableConfig } = require('../src/lib/piper');
+  assert.deepEqual(usableConfig({ audio: 1, phoneme_id_map: { a: [1], 'aɪ': [161], 'ç': [2] } }), { audio: 1, phoneme_id_map: { a: [1], 'ç': [2] } });
+});

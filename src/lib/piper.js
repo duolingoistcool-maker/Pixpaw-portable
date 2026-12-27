@@ -14,6 +14,13 @@ const BUILDS = {
 };
 const VOICES = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/';
 
+// Some voices list sounds of two characters, such as "aɪ". Piper reads text
+// character by character, never uses them, and crashes on Windows because of them.
+function usableConfig(config) {
+  const map = config.phoneme_id_map || {};
+  return { ...config, phoneme_id_map: Object.fromEntries(Object.entries(map).filter(([k]) => [...k].length === 1)) };
+}
+
 // voices.json -> what the voice list needs.
 function readCatalog(json) {
   return Object.values(json).map((v) => {
@@ -100,8 +107,10 @@ class Piper {
     this.stop();
     fs.mkdirSync(path.join(this.dir, 'speech'), { recursive: true });
     this.key = key;
+    const config = JSON.parse(fs.readFileSync(path.join(this.dir, 'voices', `${key}.onnx.json`), 'utf8'));
+    fs.writeFileSync(path.join(this.dir, 'speech', 'config.json'), JSON.stringify(usableConfig(config)));
     // Relative paths: Piper on Windows cannot open paths with umlauts.
-    const proc = spawn(this.exe(), ['-m', `voices/${key}.onnx`, '--output_dir', 'speech', '--espeak_data', 'piper/espeak-ng-data', '-q'],
+    const proc = spawn(this.exe(), ['-m', `voices/${key}.onnx`, '-c', 'speech/config.json', '--output_dir', 'speech', '--espeak_data', 'piper/espeak-ng-data', '-q'],
       { cwd: this.dir, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
     const waiting = [];
     const fail = () => {
@@ -141,4 +150,4 @@ class Piper {
   }
 }
 
-module.exports = { Piper, readCatalog, VOICES };
+module.exports = { usableConfig, Piper, readCatalog, VOICES };

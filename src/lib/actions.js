@@ -5,6 +5,7 @@ const os = require('os');
 const path = require('path');
 const { execFile, spawn } = require('child_process');
 const { span } = require('./commands');
+const { cleanEnv } = require('./signed');
 
 const SCRIPTS = {
   apps: 'Get-StartApps | Select-Object Name,AppID | ConvertTo-Json -Compress',
@@ -30,7 +31,7 @@ function ps(name, value = '') {
   return new Promise((resolve, reject) => {
     if (process.platform !== 'win32') { reject(new Error('Windows only')); return; }
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; ${SCRIPTS[name]}`],
-      { windowsHide: true, timeout: 20000, maxBuffer: 8e6, env: { ...process.env, PX: String(value) } }, (err, out) => (err ? reject(err) : resolve(String(out).trim())));
+      { windowsHide: true, timeout: 20000, maxBuffer: 8e6, env: cleanEnv({ PX: String(value) }) }, (err, out) => (err ? reject(err) : resolve(String(out).trim())));
   });
 }
 const list = (json) => { const v = json ? JSON.parse(json) : []; return Array.isArray(v) ? v : [v]; };
