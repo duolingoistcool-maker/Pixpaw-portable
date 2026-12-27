@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0
+- Pixpaw for Mac, for Apple and Intel chips
+
 ## 0.4.0
 - Welcome page with privacy policy and terms before anything starts
 - Protection for personal data: asks and warns

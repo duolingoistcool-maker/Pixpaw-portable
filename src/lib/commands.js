@@ -12,7 +12,7 @@ const SETTINGS = {
   network: ['network-status', 'netzwerk|internet|network'], printers: ['printers', 'drucker|printers?'], accounts: ['yourinfo', 'konto|account'], time: ['dateandtime', 'uhrzeit|datum|date|time'],
 };
 const FOLDERS = {
-  downloads: 'downloads?', documents: 'dokumente?|documents?', desktop: 'desktop|schreibtisch', pictures: 'bilder|fotos|pictures|photos', music: 'musik|music', videos: 'videos?|filme', home: 'benutzerordner|home|persönlicher ordner|(?:file |windows )?explorer|dateien|files|datei-explorer|ordner|folders?|einen ordner', trash: 'papierkorb|recycle bin|trash',
+  downloads: 'downloads?', documents: 'dokumente?|documents?', desktop: 'desktop|schreibtisch', pictures: 'bilder|fotos|pictures|photos', music: 'musik|music', videos: 'videos?|filme', home: 'benutzerordner|home|persönlicher ordner|(?:file |windows )?explorer|finder|dateien|files|datei-explorer|ordner|folders?|einen ordner', trash: 'papierkorb|recycle bin|trash',
 };
 const SITES = {
   youtube: 'https://www.youtube.com', google: 'https://www.google.com', gmail: 'https://mail.google.com', github: 'https://github.com', twitch: 'https://www.twitch.tv', reddit: 'https://www.reddit.com', netflix: 'https://www.netflix.com',
@@ -157,7 +157,7 @@ function span(sec, lang) {
 }
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const PC = '(?:den |der |dem |meinen |mein |das |the |my )?(?:pc|computer|rechner|laptop|system|windows)';
+const PC = '(?:den |der |dem |meinen |mein |das |the |my )?(?:pc|mac|macbook|computer|rechner|laptop|system|windows)';
 const CLIP = '(?:(?:die |meine |my |the )?(?:zwischenablage|clipboard)|(?:den |das |the )?(?:kopierten?|copied) (?:text|kram)|(?:das |was ich )?(?:kopierte|kopiert habe))';
 const OPEN = '(?:öffne|oeffne|starte?|zeige?|mach|geh (?:auf|zu)|open(?: up)?|launch|start|show(?: me)?|run|go to)';
 const lookup = (table, text) => Object.keys(table).find((k) => new RegExp(`^(?:${Array.isArray(table[k]) ? table[k][1] : table[k]})$`, 'iu').test(text));
@@ -266,7 +266,7 @@ function until(h, min, half, now) {
 
 /* ---- names of programs ---- */
 const flat = (s) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '');
-const ALIAS = { vscode: 'visual studio code', word: 'microsoft word', excel: 'microsoft excel', powerpoint: 'microsoft powerpoint', browser: 'chrome', explorer: 'file explorer', cmd: 'command prompt', whatsapp: 'whatsapp' };
+const ALIAS = { vscode: 'visual studio code', word: 'microsoft word', excel: 'microsoft excel', powerpoint: 'microsoft powerpoint', browser: 'chrome', explorer: 'file explorer', rechner: 'calculator', calculator: 'rechner', taschenrechner: 'calculator', kalender: 'calendar', fotos: 'photos', karten: 'maps', nachrichten: 'messages', kontakte: 'contacts', uhr: 'clock', erinnerungen: 'reminders', vorschau: 'preview', wetter: 'weather', cmd: 'command prompt', whatsapp: 'whatsapp' };
 function findApp(name, apps, again) {
   const want = flat(name);
   if (!again && ALIAS[want] && !apps.some((a) => flat(a.name) === want)) { const hit = findApp(ALIAS[want], apps, true); if (hit) return hit; }
@@ -395,11 +395,15 @@ function fromModel(choice, ctx) {
   return cmd && (cmd.id === choice.command || (choice.command === 'app' && ['site', 'folder', 'settings'].includes(cmd.id))) ? cmd : null;
 }
 
+const ON_MAC = typeof process !== 'undefined' && process.platform === 'darwin';
+const NOT_ON_MAC = ['brightness', 'clipHistory'];
+// Windows words that are called something else on a Mac.
+const macWords = (s) => (ON_MAC ? s.replace(/Windows-Einstellungen/g, 'Systemeinstellungen').replace(/Windows settings/g, 'System Settings').replace(/\bWindows\b(?= (?:auf|to))/g, 'macOS').replace(/Snipping Tool|snipping tool/g, 'screenshot').replace(/Task-Manager|Task Manager|task manager/g, 'Activity Monitor').replace(/Explorer/g, 'Finder').replace(/\bPCs?\b/g, 'Mac').replace(/ms-settings:\S*/g, '') : s);
 function describe(cmd, lang) {
   const c = C[cmd.id];
   const l = lang === 'de' ? 'de' : 'en';
   const detail = cmd.missing ? (l === 'de' ? `${cmd.missing} ist nicht installiert, stattdessen ${cmd.url}` : `${cmd.missing} is not installed, using ${cmd.url} instead`) : cmd.detail || cmd.url || (['note', 'remember'].includes(cmd.id) ? cmd.value : cmd.id === 'remind' ? `${cmd.value} (${span(cmd.seconds, l)})` : '');
-  return { title: c.title ? c.title(cmd)[l] : '', detail: String(detail).trim(), danger: Boolean(c.danger), personal: PRIVATE.includes(cmd.id) || leaks(cmd).length > 0, leaks: leaks(cmd), online: Boolean(cmd.url || cmd.id === 'weather') };
+  return { title: macWords(c.title ? c.title(cmd)[l] : ''), detail: macWords(String(detail).trim()), danger: Boolean(c.danger), personal: PRIVATE.includes(cmd.id) || leaks(cmd).length > 0, leaks: leaks(cmd), online: Boolean(cmd.url || cmd.id === 'weather') };
 }
 // Commands that show or read personal data. With the filter on they always ask.
 const PRIVATE = ['ip', 'notes', 'openNotes', 'memories', 'clipSum', 'clipExplain', 'clipFix', 'clipTranslate', 'clipRead', 'clipHistory', 'lookScreen', 'lookClip'];
@@ -410,7 +414,7 @@ function needsPermission(cmd, trusted = false, guard = true) {
   if (guard && (PRIVATE.includes(cmd.id) || leaks(cmd).length)) return true;
   return trusted ? Boolean(C[cmd.id].danger) : C[cmd.id].ask !== false;
 }
-const catalog = () => Object.entries(C).filter(([, c]) => c.group).map(([id, c]) => ({ id, group: c.group, ex: c.ex, danger: Boolean(c.danger), ask: c.ask !== false }));
+const catalog = () => Object.entries(C).filter(([id, c]) => c.group && !(ON_MAC && NOT_ON_MAC.includes(id))).map(([id, c]) => ({ id, group: c.group, ex: { de: macWords(c.ex.de), en: macWords(c.ex.en) }, danger: Boolean(c.danger), ask: c.ask !== false }));
 
 // Names and words that Whisper should expect. Without this it turns
 // "Open Spotify" into something from the news.

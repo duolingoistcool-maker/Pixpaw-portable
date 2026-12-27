@@ -1,6 +1,7 @@
 (function (root) {
   const T = {
     en: {
+      noScreen: 'macOS does not let me see the screen yet. Please allow Pixpaw under Screen Recording and start me again.',
       voiceBroken: 'This voice does not work on your PC. Please choose another one.',
       legal: 'Privacy and terms', guard: 'Protect personal data', guardHint: 'Before {name} shows or reads things like your IP, notes, copied text or screen, it always asks. It also warns when personal data would go online.', personalHead: 'Personal data', leakOnline: 'Contains {kinds}. This would go to the internet!', leakSaved: 'Contains {kinds}. This would be saved unencrypted!', hasSecrets: 'There is something confidential in that text: {kinds}. I would rather not touch it. You can turn this protection off in the settings.',
       dataKinds: { email: 'an e-mail address', phone: 'a phone number', iban: 'a bank account number', card: 'a card number', ip: 'an IP address', key: 'a secret key', password: 'a password' },
@@ -42,6 +43,7 @@
       show: 'Show pet', hide: 'Hide pet', mute: 'Mute', settings: 'Settings', quit: 'Quit', forget: 'New conversation', send: 'Send', micButton: 'Speak',
     },
     de: {
+      noScreen: 'macOS lässt mich den Bildschirm noch nicht sehen. Bitte erlaube Pixpaw unter „Bildschirmaufnahme“ und starte mich neu.',
       voiceBroken: 'Diese Stimme funktioniert auf deinem PC nicht. Bitte wähl eine andere.',
       legal: 'Datenschutz und Bedingungen', guard: 'Persönliche Daten schützen', guardHint: 'Bevor {name} zum Beispiel deine IP, Notizen, kopierten Text oder den Bildschirm zeigt oder liest, fragt es immer. Es warnt auch, wenn persönliche Daten ins Internet gehen würden.', personalHead: 'Persönliche Daten', leakOnline: 'Enthält {kinds}. Das würde ins Internet gehen!', leakSaved: 'Enthält {kinds}. Das würde unverschlüsselt gespeichert!', hasSecrets: 'In dem Text steht etwas Vertrauliches: {kinds}. Das fasse ich lieber nicht an. Du kannst den Schutz in den Einstellungen ausschalten.',
       dataKinds: { email: 'eine E-Mail-Adresse', phone: 'eine Telefonnummer', iban: 'eine Kontonummer', card: 'eine Kartennummer', ip: 'eine IP-Adresse', key: 'einen geheimen Schlüssel', password: 'ein Passwort' },
@@ -83,11 +85,15 @@
       show: 'Tier zeigen', hide: 'Tier verstecken', mute: 'Stumm', settings: 'Einstellungen', quit: 'Beenden', forget: 'Neues Gespräch', send: 'Senden', micButton: 'Sprechen',
     },
   };
+  // The app says "Mac" on a Mac. The browser demo always plays a Windows PC.
+  const onMac = typeof process !== 'undefined' && process.platform ? process.platform === 'darwin' : typeof navigator !== 'undefined' && /Mac OS X.*Electron/.test(navigator.userAgent);
+  const forMac = (s) => s.replace('Windows-Standard', 'Standard des Mac').replace('Windows default', 'Mac default').replace('Mit Windows starten', 'Beim Anmelden starten').replace('Start with Windows', 'Start when I log in').replace('nur unter Windows', 'hier nicht').replace('only do that on Windows', 'not do that here').replace(/Windows/g, 'macOS').replace(/\bPCs\b/g, 'Mac').replace(/\bPC\b/g, 'Mac');
   const make = (lang) => {
     const dict = T[lang] || T.en;
     return (key, vars = {}) => {
       const v = dict[key];
-      return typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '') : v;
+      if (typeof v !== 'string') return v && onMac && Object.values(v).every((x) => typeof x === 'string') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, forMac(x)])) : v;
+      return (onMac ? forMac(v) : v).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
     };
   };
   const api = { make, T };

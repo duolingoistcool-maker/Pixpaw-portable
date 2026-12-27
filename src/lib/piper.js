@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { spawn } = require('child_process');
-const { download, extract } = require('./download');
+const { bundled, download, extract } = require('./download');
 const { ensureRuntime } = require('./signed');
 
 const RELEASE = 'https://github.com/rhasspy/piper/releases/download/2023.11.14-2/';
@@ -46,6 +46,7 @@ function readCatalog(json) {
   }).filter((v) => v && /^[\w-]+$/.test(v.key) && !SILENT.includes(v.key));
 }
 
+const MAC = process.platform === 'darwin';
 class Piper {
   constructor(dir) {
     this.dir = dir; // everything below is addressed relative to this folder
@@ -55,10 +56,11 @@ class Piper {
     this.waiting = [];
   }
 
-  exe() { return path.join(this.dir, 'piper', this.build.exe); }
-  engineReady() { return Boolean(this.build) && fs.existsSync(this.exe()); }
+  exe() { return MAC ? bundled('piper', 'piper') : path.join(this.dir, 'piper', this.build.exe); }
+  engineReady() { return (MAC || Boolean(this.build)) && fs.existsSync(this.exe()); }
 
   async installEngine(onProgress) {
+    if (MAC) { if (!this.engineReady()) throw new Error('The speech engine is missing in this app'); return; }
     await ensureRuntime(this.dir);
     const archive = path.join(this.dir, this.build.file);
     await download(RELEASE + this.build.file, archive, { onProgress, hash: { algo: 'sha256', value: this.build.sha256 } });
@@ -113,8 +115,8 @@ class Piper {
     const config = JSON.parse(fs.readFileSync(path.join(this.dir, 'voices', `${key}.onnx.json`), 'utf8'));
     fs.writeFileSync(path.join(this.dir, 'speech', 'config.json'), JSON.stringify(usableConfig(config)));
     // Relative paths: Piper on Windows cannot open paths with umlauts.
-    const proc = spawn(this.exe(), ['-m', `voices/${key}.onnx`, '-c', 'speech/config.json', '--output_dir', 'speech', '--espeak_data', 'piper/espeak-ng-data', '-q'],
-      { cwd: this.dir, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+    const proc = spawn(this.exe(), ['-m', `voices/${key}.onnx`, '-c', 'speech/config.json', '--output_dir', 'speech', '--espeak_data', MAC ? bundled('piper', 'espeak-ng-data') : 'piper/espeak-ng-data', '-q'],
+      { cwd: this.dir, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], ...(MAC ? { env: { ...process.env, DYLD_LIBRARY_PATH: bundled('piper') } } : {}) });
     const waiting = [];
     const fail = () => {
       waiting.splice(0).forEach((w) => w.reject(new Error('The voice stopped working')));

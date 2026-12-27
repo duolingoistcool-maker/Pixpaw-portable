@@ -10,6 +10,8 @@ Double-click `Pixpaw-Portable-….exe`. If Windows warns you, click **More info*
 
 Read what your pet can and may do, tick both boxes and accept. If you decline, Pixpaw closes and downloads nothing.
 
+**On a Mac:** open the DMG and drag Pixpaw into Applications. Open it once and close the warning, then click **Open Anyway** under **System Settings > Privacy & Security**. macOS also asks before Pixpaw may use the microphone, see the screen or control other apps such as Music. Allow what you want to use. The shortcut for speaking is `Control+Shift+Space`. Brightness and clipboard history are only available on Windows.
+
 ## 2. Pick your pet
 
 Choose an animal and a name, then its fur, pattern and colours.
@@ -70,4 +72,4 @@ Say **"What can you do?"** for the full list. Some favourites:
 
 ## 8. Remove it
 
-Quit Pixpaw, delete the .exe (or uninstall it in Windows) and delete the folder `%APPDATA%\Pixpaw`. Uninstall Ollama in Windows if you no longer need it.
+Quit Pixpaw, delete the .exe (or uninstall it in Windows) and delete the folder `%APPDATA%\Pixpaw` (on a Mac `~/Library/Application Support/Pixpaw`). Uninstall Ollama if you no longer need it.

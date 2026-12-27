@@ -6,6 +6,7 @@ const path = require('path');
 const { execFile, spawn } = require('child_process');
 const { span } = require('./commands');
 const { cleanEnv } = require('./signed');
+const Mac = require('./mac');
 
 const SCRIPTS = {
   apps: 'Get-StartApps | Select-Object Name,AppID | ConvertTo-Json -Compress',
@@ -28,6 +29,7 @@ $z = [System.UIntPtr]::Zero; $k = [byte][int]$env:PX
 };
 
 function ps(name, value = '') {
+  if (process.platform === 'darwin') return Promise.resolve().then(() => Mac.does(name, String(value))).then((x) => x || '');
   return new Promise((resolve, reject) => {
     if (process.platform !== 'win32') { reject(new Error('Windows only')); return; }
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; ${SCRIPTS[name]}`],

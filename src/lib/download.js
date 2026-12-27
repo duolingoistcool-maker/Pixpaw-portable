@@ -32,6 +32,9 @@ async function download(url, dest, { onProgress, hash } = {}) {
 
 // Windows 10+ ships bsdtar, which opens .zip files as well. The relative names
 // keep this working when the Windows user name has umlauts in it.
+// Programs that come inside the Mac app instead of being downloaded.
+const bundled = (...f) => path.join(process.env.PIXPAW_SPEECH || path.join(process.resourcesPath || '', 'speech'), ...f);
+
 function extract(archive, dir) {
   const tar = process.platform === 'win32'
     ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
@@ -43,4 +46,4 @@ function extract(archive, dir) {
   });
 }
 
-module.exports = { download, extract };
+module.exports = { bundled, download, extract };

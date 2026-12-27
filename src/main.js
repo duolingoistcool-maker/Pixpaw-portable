@@ -1,7 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { app, BrowserWindow, Tray, Menu, Notification, clipboard, desktopCapturer, ipcMain, globalShortcut, nativeImage, screen, session, shell } = require('electron');
+const { app, systemPreferences, BrowserWindow, Tray, Menu, Notification, clipboard, desktopCapturer, ipcMain, globalShortcut, nativeImage, screen, session, shell } = require('electron');
 const { Store } = require('./lib/store');
 const { detect, recommend, recommendVision } = require('./lib/hardware');
 const Mood = require('./lib/mood');
@@ -12,6 +12,8 @@ const { Whisper } = require('./lib/whisper');
 const { Sentences, speakable, systemPrompt, taskMessages } = require('./lib/text');
 const Commands = require('./lib/commands');
 const Actions = require('./lib/actions');
+const Mac = require('./lib/mac');
+const MAC = process.platform === 'darwin';
 const I18n = require('./ui/i18n');
 
 const HOTKEY = 'Control+Shift+Space';
@@ -26,16 +28,16 @@ let store; let ollama; let piper; let whisper; let t;
 let petWin = null; let setupWin = null; let tray = null;
 let voices = null; let hardware = null;
 let history = []; let running = null; let dragTimer = null; let hotkeyOk = false;
-let pending = null; let apps = null; let photo = null; let hearing = null; let welcomeWin = null;
+let pending = null; let powerTimer = null; let apps = null; let photo = null; let hearing = null; let welcomeWin = null;
 // What was said last, for "again" and "what did you say?".
 let lastRequest = null; let lastAnswer = ''; let lastApp = null;
 // Change this when the text in ui/welcome.html changes: everybody is asked again.
-const TERMS = '2026-12-27';
+const TERMS = '2026-12-27-mac';
 const accepted = () => store.data.accepted === TERMS; let cursorTimer = null;
 
 const state = () => ({
   ...store.data, hearing, uiLang: store.data.ui, installed: piper.installed(), micReady: whisper.ready(),
-  hotkey: hotkeyOk ? (store.data.ui === 'de' ? 'Strg+Umschalt+Leertaste' : 'Ctrl+Shift+Space') : null,
+  hotkey: hotkeyOk ? (store.data.ui === 'de' ? `${MAC ? 'Control' : 'Strg'}+Umschalt+Leertaste` : `${MAC ? 'Control' : 'Ctrl'}+Shift+Space`) : null,
 });
 const tell = (win, ...args) => { if (win && !win.isDestroyed()) win.webContents.send(...args); };
 const broadcast = () => { tell(petWin, 'state', state()); tell(setupWin, 'state', state()); buildMenu(); };
@@ -64,6 +66,7 @@ function openPet() {
     alwaysOnTop: true, skipTaskbar: true, hasShadow: false, show: false, title: 'Pixpaw', webPreferences: webPreferences(),
   });
   petWin.setAlwaysOnTop(true, 'screen-saver');
+  if (MAC) petWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
   petWin.setIgnoreMouseEvents(true, { forward: true });
   petWin.loadFile(path.join(__dirname, 'ui/pet.html'));
   petWin.once('ready-to-show', () => petWin.showInactive());
@@ -230,7 +233,7 @@ async function talk(reply, messages, model = store.data.model) {
 }
 
 async function appList() {
-  if (!apps && process.platform === 'win32') {
+  if (!apps && (MAC || process.platform === 'win32')) {
     apps = await Actions.listApps().catch((err) => { console.error(err); return null; });
     setTimeout(() => { apps = null; }, 30 * 60000); // new programs show up after a while
   }
@@ -358,7 +361,7 @@ async function run(reply, cmds, request) {
     let text;
     try { text = await perform(cmd, reply); } catch (err) {
       console.error(cmd.id, err);
-      text = say(err.message === 'Windows only' ? 'winOnly' : cmd.id === 'brightness' ? 'noBright' : 'failedDo');
+      text = say(err.message === 'noScreen' ? 'noScreen' : /^(?:Windows only|Not on a Mac)/.test(err.message) ? 'winOnly' : cmd.id === 'brightness' ? 'noBright' : 'failedDo');
       if (cmds.length > 1) text = `${Commands.describe(cmd, ownLang()).title}: ${text}`;
     }
     if (reply.job.over) return;
@@ -401,6 +404,11 @@ async function look(reply, base64, question) {
   return said === null ? null : undefined; // it has already said everything
 }
 async function screenImage() {
+  if (MAC && systemPreferences.getMediaAccessStatus('screen') !== 'granted') {
+    desktopCapturer.getSources({ types: ['screen'] }).catch(() => {}); // adds Pixpaw to the list in the settings
+    shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
+    throw new Error('noScreen');
+  }
   const display = petWin ? screen.getDisplayMatching(petWin.getBounds()) : screen.getPrimaryDisplay();
   const size = { width: Math.round(display.size.width * display.scaleFactor), height: Math.round(display.size.height * display.scaleFactor) };
   const all = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
@@ -424,12 +432,12 @@ async function perform(cmd, reply) {
   const { ps, start } = Actions; const v = cmd.value; const de = ownLang() === 'de';
   const locale = de ? 'de-DE' : 'en-GB'; const gb = (n) => Math.round(n / 2 ** 30);
   const system = (exe) => path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', exe);
-  const windowsOnly = () => { if (process.platform !== 'win32') throw new Error('Windows only'); };
+  const windowsOnly = () => { if (!MAC && process.platform !== 'win32') throw new Error('Windows only'); };
   switch (cmd.id) {
-    case 'app': windowsOnly(); await start('explorer.exe', [`shell:AppsFolder\\${v}`]); return '';
+    case 'app': windowsOnly(); await (MAC ? start('/usr/bin/open', ['-a', v]) : start('explorer.exe', [`shell:AppsFolder\\${v}`])); return '';
     case 'close': await ps('close', cmd.windows.join(',')); return '';
     case 'focus': await ps('focus', cmd.windows[0]); return '';
-    case 'taskmgr': windowsOnly(); await open(system('Taskmgr.exe')); return '';
+    case 'taskmgr': windowsOnly(); await (MAC ? start('/usr/bin/open', ['-a', 'Activity Monitor']) : open(system('Taskmgr.exe'))); return '';
     case 'play': {
       if (cmd.at === 'Spotify') {
         if (!(await appList()).some((a) => /^spotify/i.test(a.name)) && apps) { cmd.url = `https://open.spotify.com/search/${encodeURIComponent(v)}`; }
@@ -461,7 +469,7 @@ async function perform(cmd, reply) {
       await shell.openExternal(cmd.url); return '';
     case 'weather': return (await Actions.weather(v, de)) || say('noPlace');
     case 'folder':
-      if (v === 'trash') { windowsOnly(); await start('explorer.exe', ['shell:RecycleBinFolder']); } else await open(app.getPath(v));
+      if (v === 'trash') { windowsOnly(); await (MAC ? start('/usr/bin/open', [path.join(os.homedir(), '.Trash')]) : start('explorer.exe', ['shell:RecycleBinFolder'])); } else await open(app.getPath(v));
       return '';
     case 'find': {
       const hits = await Actions.findFiles(v, ['desktop', 'documents', 'downloads', 'pictures', 'music', 'videos'].map((f) => app.getPath(f)));
@@ -483,7 +491,7 @@ async function perform(cmd, reply) {
       fs.writeFileSync(path.join(dir, `Screenshot ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.png`), shot.toPNG());
       return say('shot');
     }
-    case 'snip': windowsOnly(); await shell.openExternal('ms-screenclip:'); return '';
+    case 'snip': windowsOnly(); if (MAC) ps('snip').catch(console.error); else await shell.openExternal('ms-screenclip:'); return '';
     case 'emptyTrash': await ps('trash'); return '';
     case 'volume': await ps('keys', `174*50${v >= 2 ? `,175*${Math.round(v / 2)}` : ''}`); return '';
     case 'louder': await ps('keys', '175*5'); return '';
@@ -492,7 +500,7 @@ async function perform(cmd, reply) {
     case 'media': await ps('keys', '179*1'); return '';
     case 'next': await ps('keys', '176*1'); return '';
     case 'previous': await ps('keys', '177*2'); return '';
-    case 'settings': windowsOnly(); await shell.openExternal(`ms-settings:${v}`); return '';
+    case 'settings': windowsOnly(); await shell.openExternal(MAC ? Mac.settingsUrl(v) : `ms-settings:${v}`); return '';
     case 'brightness': await ps('brightness', v); return '';
     case 'dark': await ps('theme', 0); return '';
     case 'light': await ps('theme', 1); return '';
@@ -500,12 +508,12 @@ async function perform(cmd, reply) {
     case 'restoreWindows': await ps('restore'); return '';
     case 'taskView': await ps('winKey', 0x09); return '';
     case 'clipHistory': await ps('winKey', 0x56); return '';
-    case 'emoji': await ps('winKey', 0xBE); return '';
-    case 'lock': windowsOnly(); await start(system('rundll32.exe'), ['user32.dll,LockWorkStation']); return '';
+    case 'emoji': if (MAC) { petWin.focus(); app.showEmojiPanel(); } else await ps('winKey', 0xBE); return '';
+    case 'lock': windowsOnly(); await (MAC ? ps('lock') : start(system('rundll32.exe'), ['user32.dll,LockWorkStation'])); return '';
     case 'sleepPc': await ps('sleep'); return '';
-    case 'shutdown': windowsOnly(); await start(system('shutdown.exe'), ['/s', '/t', '60']); return say('soon');
-    case 'restart': windowsOnly(); await start(system('shutdown.exe'), ['/r', '/t', '60']); return say('soon');
-    case 'cancelShutdown': windowsOnly(); await start(system('shutdown.exe'), ['/a']); return '';
+    case 'shutdown': windowsOnly(); if (MAC) { clearTimeout(powerTimer); powerTimer = setTimeout(() => ps('shutdown').catch(console.error), 60000); } else await start(system('shutdown.exe'), ['/s', '/t', '60']); return say('soon');
+    case 'restart': windowsOnly(); if (MAC) { clearTimeout(powerTimer); powerTimer = setTimeout(() => ps('restart').catch(console.error), 60000); } else await start(system('shutdown.exe'), ['/r', '/t', '60']); return say('soon');
+    case 'cancelShutdown': windowsOnly(); if (MAC) clearTimeout(powerTimer); else await start(system('shutdown.exe'), ['/a']); return '';
 
     case 'timer': case 'remind': {
       store.set({ reminders: [...store.data.reminders, { at: Date.now() + cmd.seconds * 1000, text: cmd.id === 'remind' ? v : null }] });
@@ -573,7 +581,7 @@ async function touched(what) {
 
 // Old versions used a smaller speech model. The better one loads in the background.
 async function improveHearing() {
-  if (process.platform !== 'win32' || !store.data.mic || !whisper.ready() || whisper.upToDate()) return;
+  if (!store.data.mic || !whisper.ready() || whisper.upToDate()) return;
   hearing = 'loading'; broadcast();
   try { await whisper.upgrade(); } finally { hearing = null; broadcast(); }
 }
@@ -625,7 +633,7 @@ async function finish(choice) {
         if (!(await piper.works(voice))) { await piper.removeVoice(voice); throw new Error(t('voiceBroken')); }
       });
     }
-    if (mic && process.platform === 'win32') await step('mic', !whisper.upToDate(), (p) => whisper.install(p));
+    if (mic && (MAC || process.platform === 'win32')) await step('mic', !whisper.upToDate(), (p) => whisper.install(p));
     await step('ollama', !(await ollama.start()), (p) => ollama.install(p));
     const have = await ollama.models();
     await step('model', !have.includes(model) && !have.includes(`${model}:latest`), (p) => ollama.pull(model, p));
@@ -640,6 +648,7 @@ async function finish(choice) {
 }
 
 function applyAutostart() {
+  if (MAC && app.isPackaged && app.getLoginItemSettings().openAtLogin !== store.data.autostart) app.setLoginItemSettings({ openAtLogin: store.data.autostart });
   if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: store.data.autostart, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath });
 }
 
@@ -655,7 +664,7 @@ function wire() {
   handle('answer', answer);
   handle('picture', picture);
   handle('commands', () => Commands.catalog());
-  handle('mic-privacy', () => shell.openExternal('ms-settings:privacy-microphone'));
+  handle('mic-privacy', () => shell.openExternal(MAC ? Mac.settingsUrl('privacy-microphone') : 'ms-settings:privacy-microphone'));
   handle('hardware', async () => { if (!hardware) { const hw = await detect(); hardware = { ...hw, ...recommend(hw) }; } return hardware; });
   handle('models', async () => ((await ollama.running()) ? ollama.models() : []));
   handle('voices', voiceList);
@@ -691,7 +700,7 @@ function wire() {
 
   ipcMain.on('hit', (_e, solid) => { if (petWin) petWin.setIgnoreMouseEvents(!solid, { forward: true }); });
   ipcMain.on('touch', (_e, what) => touched(what).catch(console.error));
-  ipcMain.on('typing', () => { if (petWin) petWin.focus(); });
+  ipcMain.on('typing', () => { if (petWin) { if (MAC) app.focus({ steal: true }); petWin.focus(); } });
   ipcMain.on('stop', stopChat);
   ipcMain.on('open-settings', (_e, tab, why) => openSetup(tab, why));
   ipcMain.on('menu', () => Menu.buildFromTemplate(menuItems()).popup({ window: petWin }));
@@ -710,6 +719,7 @@ function wire() {
 }
 
 app.on('second-instance', begin);
+app.on('activate', () => { if (store && !petWin && !setupWin && !welcomeWin) begin(); });
 app.on('window-all-closed', () => { if (!store.data.ready && accepted()) app.quit(); });
 app.on('will-quit', () => { clearInterval(cursorTimer); clearInterval(dragTimer); globalShortcut.unregisterAll(); piper.stop(); whisper.stop(); ollama.stop(); });
 app.on('web-contents-created', (_e, contents) => {
@@ -739,10 +749,13 @@ app.whenReady().then(() => {
 
   session.defaultSession.setSpellCheckerEnabled(false); session.defaultSession.setSpellCheckerLanguages([]); // it would download dictionaries
   // The microphone is the only permission this app ever needs.
-  session.defaultSession.setPermissionRequestHandler((_wc, permission, done, details) => done(permission === 'media' && !(details.mediaTypes || []).includes('video')));
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, done, details) => {
+    const ok = permission === 'media' && !(details.mediaTypes || []).includes('video');
+    if (ok && MAC) systemPreferences.askForMediaAccess('microphone').then(done, () => done(false)); else done(ok);
+  });
   hotkeyOk = globalShortcut.register(HOTKEY, () => { if (store.data.ready && accepted()) { openPet(); tell(petWin, 'talk-key'); } });
   wire();
-  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '../build/icon.png')).resize({ width: 32, height: 32 }));
+  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '../build/icon.png')).resize({ width: MAC ? 18 : 32, height: MAC ? 18 : 32 }));
   tray.setToolTip('Pixpaw');
   tray.on('click', begin);
   buildMenu();

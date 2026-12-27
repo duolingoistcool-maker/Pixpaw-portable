@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const Mac = require('./mac');
+const { download } = require('./download');
 const { runSigned } = require('./signed');
 const { MODELS, VISION } = require('./hardware');
 
@@ -22,6 +24,10 @@ class Ollama {
 
   exe() {
     const candidates = [path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Ollama', 'ollama.exe')];
+    if (process.platform === 'darwin') {
+      for (const a of ['/Applications', path.join(process.env.HOME || '', 'Applications'), this.dir]) candidates.push(path.join(a, 'Ollama.app/Contents/Resources/ollama'));
+      candidates.push('/opt/homebrew/bin/ollama', '/usr/local/bin/ollama');
+    }
     for (const p of (process.env.PATH || '').split(path.delimiter)) {
       candidates.push(path.join(p, process.platform === 'win32' ? 'ollama.exe' : 'ollama'));
     }
@@ -49,7 +55,21 @@ class Ollama {
     return this.waitUntilUp(30);
   }
 
+  async installMac(onProgress) {
+    const zip = path.join(this.dir, 'Ollama.zip'); const app = path.join(this.dir, 'Ollama.app');
+    await download('https://ollama.com/download/Ollama-darwin.zip', zip, { onProgress });
+    await fs.promises.rm(app, { recursive: true, force: true });
+    await Mac.run('/usr/bin/ditto', ['-xk', zip, this.dir]);
+    await fs.promises.rm(zip, { force: true });
+    try { await Mac.signedByOllama(app); } catch {
+      await fs.promises.rm(app, { recursive: true, force: true });
+      throw new Error('Ollama has no valid signature and was not started');
+    }
+    if (!(await this.start())) throw new Error('Ollama was installed but does not start');
+  }
+
   async install(onProgress) {
+    if (process.platform === 'darwin') { await this.installMac(onProgress); return; }
     if (process.platform !== 'win32') throw new Error('Please install Ollama from https://ollama.com/download');
     await runSigned({ url: INSTALLER, file: path.join(this.dir, 'OllamaSetup.exe'), company: 'Ollama', args: ['/SILENT', '/NORESTART'], onProgress });
     if (!(await this.waitUntilUp(5)) && !(await this.start())) throw new Error('Ollama was installed but does not start');

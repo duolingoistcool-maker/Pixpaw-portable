@@ -4,10 +4,10 @@
 
 # Pixpaw
 
-**A tiny pixel pet that floats on your Windows desktop, talks with you and gets things done.**<br>
-Its brain, voice and ears run on your own PC.
+**A tiny pixel pet that floats on your desktop, talks with you and gets things done.**<br>
+Its brain, voice and ears run on your own computer. For Windows and Mac.
 
-[![Download](https://img.shields.io/badge/Download-for_Windows-ffb84d?style=for-the-badge&labelColor=2a2233)](../../releases/latest)
+[![Download](https://img.shields.io/badge/Download-Windows_and_Mac-ffb84d?style=for-the-badge&labelColor=2a2233)](../../releases/latest)
 [![Tutorial](https://img.shields.io/badge/Tutorial-5_minutes-cfe6e4?style=for-the-badge&labelColor=2a2233)](docs/TUTORIAL.md)
 [![Deutsch](https://img.shields.io/badge/README-Deutsch-ef4f6b?style=for-the-badge&labelColor=2a2233)](README.de.md)
 
@@ -34,13 +34,15 @@ Its brain, voice and ears run on your own PC.
 
 ## Get started
 
-1. Download **Pixpaw-Portable** from the [latest release](../../releases/latest) and double-click it.
+1. Get the file for your computer from the [latest release](../../releases/latest): **Pixpaw-Portable** for Windows, **arm64.dmg** for a Mac with Apple chip, **x64.dmg** for an Intel Mac.
 2. Read what it may do, accept, and pick your pet, its looks and its voice.
 3. Press **Bring it to life**. Pixpaw finds the fastest model for your graphics card and sets up everything else, including [Ollama](https://ollama.com).
 
 > **"Windows protected your PC"?** The app is not signed yet. Click **More info**, then **Run anyway**.
+>
+> **Mac:** drag Pixpaw into Applications and open it once. After the warning, go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
-**You need** Windows 10 or 11 (64 bit), about 3 GB of free space and internet for the first start. A graphics card helps but is not required.
+**You need** Windows 10 or 11 (64 bit) or macOS 12 or newer, about 3 GB of free space and internet for the first start. A graphics card helps but is not required.
 
 <div align="center">
 <img src="docs/welcome.png" width="49%" alt="Welcome page"> <img src="docs/setup.png" width="49%" alt="Choosing a pattern">
@@ -86,7 +88,7 @@ npm install
 npm start
 ```
 
-`npm test` runs the tests, `npm run dist` builds the .exe files on Windows. Want to draw a new pet or teach it a command? [CONTRIBUTING.md](CONTRIBUTING.md) explains how in a few lines.
+`npm test` runs the tests, `npm run dist` builds the .exe files on Windows, `npm run dist:mac` the DMG on a Mac. Want to draw a new pet or teach it a command? [CONTRIBUTING.md](CONTRIBUTING.md) explains how in a few lines.
 
 ## Thanks
 

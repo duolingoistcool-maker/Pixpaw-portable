@@ -1,8 +1,8 @@
 {
   "name": "pixpaw",
   "productName": "Pixpaw",
-  "version": "0.4.0",
-  "description": "A tiny pixel pet that floats on your Windows desktop and talks with you. 100% local.",
+  "version": "0.5.0",
+  "description": "A tiny pixel pet that floats on your desktop and talks with you. 100% local.",
   "main": "src/main.js",
   "license": "MIT",
   "author": "duolingoistcool-maker",
@@ -14,7 +14,8 @@
     "smoke": "node test/smoke.js",
     "site": "node build/make-site.js",
     "voices": "node test/voices.js",
-    "demo": "node build/make-demo.js"
+    "demo": "node build/make-demo.js",
+    "dist:mac": "bash build/mac-speech.sh && electron-builder --mac --publish never"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -41,6 +42,30 @@
     },
     "portable": {
       "artifactName": "Pixpaw-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Pixpaw-${version}-${arch}.${ext}",
+      "minimumSystemVersion": "12.0",
+      "extraResources": [
+        {
+          "from": "vendor/mac",
+          "to": "speech"
+        }
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Pixpaw listens when you press the microphone button. Your words stay on this Mac.",
+        "NSAppleEventsUsageDescription": "Pixpaw controls music, appearance and the Trash when you allow it."
+      }
+    },
+    "dmg": {
+      "title": "Pixpaw"
     }
   },
   "private": true,

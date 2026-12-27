@@ -3,7 +3,7 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const { spawn } = require('child_process');
-const { download, extract } = require('./download');
+const { bundled, download, extract } = require('./download');
 const { ensureRuntime } = require('./signed');
 
 const ENGINE = 'https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.5/whisper-bin-x64.zip';
@@ -23,7 +23,7 @@ class Whisper {
     this.starting = null;
   }
 
-  exe() { return path.join(this.dir, 'Release', 'whisper-server.exe'); }
+  exe() { return process.platform === 'darwin' ? bundled('whisper-server') : path.join(this.dir, 'Release', 'whisper-server.exe'); }
   // model.bin is the smaller one that version 0.1 and 0.2 used.
   model() { return ['small.bin', 'model.bin'].find((f) => fs.existsSync(path.join(this.dir, f))); }
   ready() { return fs.existsSync(this.exe()) && Boolean(this.model()); }
@@ -41,6 +41,7 @@ class Whisper {
     await fs.promises.mkdir(this.dir, { recursive: true });
     await ensureRuntime(this.dir);
     if (!fs.existsSync(this.exe())) {
+      if (process.platform === 'darwin') throw new Error('Speech recognition is missing in this app');
       const zip = path.join(this.dir, 'engine.zip');
       await download(ENGINE, zip, { hash: { algo: 'sha256', value: ENGINE_SHA256 } });
       await extract(zip, this.dir);

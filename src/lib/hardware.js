@@ -20,6 +20,11 @@ Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e3
   ForEach-Object { "$($_.DriverDesc),$([int64]($_.'HardwareInformation.qwMemorySize') / 1MB)" }`;
 
 async function detect() {
+  if (process.platform === 'darwin') {
+    // Apple chips share their memory between processor and graphics.
+    const ramGB = os.totalmem() / 2 ** 30; const name = (await run('/usr/sbin/sysctl', ['-n', 'machdep.cpu.brand_string'])).trim();
+    return { gpu: process.arch === 'arm64' ? { name, vramGB: ramGB * 0.6 } : null, ramGB };
+  }
   let gpus = parseNvidia(await run('nvidia-smi', ['--query-gpu=name,memory.total', '--format=csv,noheader,nounits']));
   if (!gpus.length && process.platform === 'win32') {
     gpus = parseNvidia(await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', REGISTRY_QUERY]));

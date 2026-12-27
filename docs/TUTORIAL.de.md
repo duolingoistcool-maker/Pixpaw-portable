@@ -10,6 +10,8 @@ Mach einen Doppelklick auf `Pixpaw-Portable-….exe`. Warnt Windows, klick auf *
 
 Lies, was dein Tier kann und darf, setz beide Häkchen und stimme zu. Lehnst du ab, beendet sich Pixpaw und lädt nichts herunter.
 
+**Auf dem Mac:** Öffne die DMG und zieh Pixpaw in „Programme“. Öffne es einmal, schließ die Warnung und klick dann unter **Systemeinstellungen > Datenschutz & Sicherheit** auf **Dennoch öffnen**. macOS fragt außerdem, bevor Pixpaw das Mikrofon benutzen, den Bildschirm sehen oder andere Apps wie Musik steuern darf. Erlaube, was du nutzen willst. Zum Sprechen drückst du `Control+Umschalt+Leertaste`. Helligkeit und Zwischenablageverlauf gibt es nur unter Windows.
+
 ## 2. Tier aussuchen
 
 Such Tierart und Namen aus, danach Fell, Muster und Farben.
@@ -68,4 +70,4 @@ Sag **„Was kannst du?“** für die ganze Liste. Ein paar Beispiele:
 
 ## 8. Entfernen
 
-Beende Pixpaw, lösche die .exe (oder deinstalliere es in Windows) und lösche den Ordner `%APPDATA%\Pixpaw`. Ollama deinstallierst du in Windows, falls du es nicht mehr brauchst.
+Beende Pixpaw, lösche die .exe (oder deinstalliere es in Windows) und lösche den Ordner `%APPDATA%\Pixpaw` (auf dem Mac `~/Library/Application Support/Pixpaw`). Ollama deinstallierst du in Windows, falls du es nicht mehr brauchst.
