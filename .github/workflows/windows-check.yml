@@ -1,40 +1,22 @@
-# Start by hand: Actions > windows-check > Run workflow.
-# Downloads the real voices and models and tries them on a real Windows.
 name: windows-check
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
-    runs-on: windows-latest
-    timeout-minutes: 45
+    runs-on: windows-2025
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - run: npm test
-      - name: Voices, hearing, scripts and Ollama
-        run: node test/smoke.js --ollama
-      - name: Build
-        if: always()
-        run: npm run dist
-      - name: Start the finished app and take a picture
-        if: always()
-        shell: pwsh
+      - run: npm i --no-save playwright-core ffmpeg-static
+      - run: npx electron-builder --win dir --x64 --publish never
+      - run: node tmp/full.js
+      - if: always()
+        shell: bash
         run: |
-          Start-Process (Get-Item dist/Pixpaw-Portable-*.exe).FullName
-          Start-Sleep 40
-          if (-not (Get-Process Pixpaw -ErrorAction SilentlyContinue)) { throw 'Pixpaw is not running' }
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
-          $i.Save("$pwd/start.png")
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: check
-          path: start.png
-          retention-days: 5
+          git config user.name check; git config user.email check@users.noreply.github.com
+          git add -f result && git commit -qm "result" && git push origin HEAD:check
