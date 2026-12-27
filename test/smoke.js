@@ -50,6 +50,7 @@ function to16k(wav) {
   await check('hear English', () => hear('en_US-lessac-medium', 'Open Spotify.', 'Spotify'));
   await check('hear two tasks', () => hear('en_US-lessac-medium', 'Open Discord and play lofi.', 'Discord,play'));
   await check('hear German', () => hear('de_DE-thorsten-medium', 'Öffne den Ordner Downloads.', 'Downloads'));
+  await check('German voices with umlauts', async () => { must((await piper.say('de_DE-thorsten-medium', 'Größer, schöner, süßer!')).length > 9000, 'no sound'); });
   await check('second sentence is quick', async () => { const t = Date.now(); await piper.say('en_US-lessac-medium', 'Hello there.'); must(Date.now() - t < 3000, 'slow'); });
   await check('graphics card', async () => { const hw = await detect(); return { ...hw, picks: recommend(hw).picks.map((p) => p.id) }; });
   await check('open windows', async () => `${(await Actions.findWindows('a')).length} found`);

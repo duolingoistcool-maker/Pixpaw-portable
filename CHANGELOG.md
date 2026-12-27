@@ -3,6 +3,8 @@
 ## 0.4.0
 - Welcome page with privacy policy and terms before anything starts
 - Protection for personal data: asks and warns
+- Fixed: some voices such as Thorsten (medium) stayed silent on Windows
+- Speech recognition is about three times as fast
 - "Again", "What did you say?" and "Close it"; commands are part of the conversation
 
 ## 0.3.0
