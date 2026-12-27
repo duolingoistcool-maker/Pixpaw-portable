@@ -192,3 +192,11 @@ test('removes the sounds that crash Piper, and nothing else', () => {
   const { usableConfig } = require('../src/lib/piper');
   assert.deepEqual(usableConfig({ audio: 1, phoneme_id_map: { a: [1], 'aɪ': [161], 'ç': [2] } }), { audio: 1, phoneme_id_map: { a: [1], 'ç': [2] } });
 });
+
+test('writes down what has to be removed later', () => {
+  const { note } = require('../src/lib/uninstall');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pixpaw-'));
+  note(dir, { ui: 'de', model: 'gemma3:1b', pulled: ['gemma3:1b', 'qwen3.5:0.8b'], ollamaOurs: true });
+  const lines = fs.readFileSync(path.join(dir, 'install.txt'), 'utf8').trim().split('\n');
+  assert.deepEqual(lines.slice(1), ['lang=de', 'ollama=ours', 'model=gemma3:1b', 'model=qwen3.5:0.8b']);
+});

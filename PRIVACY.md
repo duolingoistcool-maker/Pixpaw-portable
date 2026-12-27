@@ -37,7 +37,7 @@ Pixpaw recognises things like e-mail addresses, phone, card and account numbers,
 
 ### Deleting
 
-“Forget everything about me” deletes what your pet remembers. To delete everything, quit Pixpaw and delete the folder `%APPDATA%\Pixpaw` (Windows) or `~/Library/Application Support/Pixpaw` (Mac). Remove Ollama and its models like any other program. As your data is not with us, we cannot see it, hand it out or delete it.
+“Forget everything about me” deletes what your pet remembers. To delete everything, choose “Remove” in the settings. If Pixpaw does not start any more, use “Uninstall Pixpaw” in the folder `%APPDATA%\Pixpaw` (Windows) or `~/Library/Application Support/Pixpaw` (Mac). If you want, Ollama and all its models are removed as well. As your data is not with us, we cannot see it, hand it out or delete it.
 
 # Datenschutzerklärung
 
@@ -76,4 +76,4 @@ Pixpaw erkennt zum Beispiel E-Mail-Adressen, Telefon-, Karten- und Kontonummern,
 
 ### Löschen
 
-„Vergiss alles über mich“ löscht, was sich dein Tier gemerkt hat. Um alles zu löschen, beende Pixpaw und lösche den Ordner `%APPDATA%\Pixpaw` (Windows) oder `~/Library/Application Support/Pixpaw` (Mac). Ollama und seine Modelle entfernst du wie jedes andere Programm. Weil deine Daten nicht bei uns liegen, können wir sie weder einsehen noch herausgeben oder löschen.
+„Vergiss alles über mich“ löscht, was sich dein Tier gemerkt hat. Um alles zu löschen, wähle in den Einstellungen „Löschen“. Startet Pixpaw nicht mehr, nimm „Uninstall Pixpaw“ im Ordner `%APPDATA%\Pixpaw` (Windows) oder `~/Library/Application Support/Pixpaw` (Mac). Auf Wunsch wird auch Ollama mit allen Modellen entfernt. Weil deine Daten nicht bei uns liegen, können wir sie weder einsehen noch herausgeben oder löschen.

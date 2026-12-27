@@ -79,6 +79,8 @@ Models you already have in Ollama work as well.
 - The language model never writes its own commands. It can only pick from a short, harmless list, and your click decides.
 - Found a security problem? See [SECURITY.md](SECURITY.md).
 
+**Want it gone?** Right-click the pet, then **Remove Pixpaw …** That deletes the app, the voices, the models and, if you like, Ollama.
+
 ## Build it yourself
 
 ```

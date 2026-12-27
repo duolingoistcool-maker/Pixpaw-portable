@@ -36,6 +36,8 @@ Gehirn, Stimme und Ohren laufen auf deinem eigenen Computer. Für Windows und Ma
 
 **Du brauchst** Windows 10 oder 11 (64 Bit) oder macOS 12 oder neuer, etwa 3 GB freien Platz und Internet beim ersten Start. Eine Grafikkarte hilft, ist aber kein Muss.
 
+**Wieder loswerden?** Rechtsklick auf das Tier, dann **Pixpaw löschen …** Das entfernt App, Stimmen, Modelle und auf Wunsch auch Ollama.
+
 Alles Weitere steht im [Tutorial](docs/TUTORIAL.de.md), in der [Datenschutzerklärung](PRIVACY.md) und in den [Nutzungsbedingungen](TERMS.md).
 
 Pixpaw steht unter der [MIT-Lizenz](LICENSE). Stimmen und Modelle haben eigene Lizenzen.

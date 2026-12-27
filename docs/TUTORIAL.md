@@ -72,4 +72,6 @@ Say **"What can you do?"** for the full list. Some favourites:
 
 ## 8. Remove it
 
-Quit Pixpaw, delete the .exe (or uninstall it in Windows) and delete the folder `%APPDATA%\Pixpaw` (on a Mac `~/Library/Application Support/Pixpaw`). Uninstall Ollama if you no longer need it.
+Right-click the pet, choose **Remove Pixpaw …** and confirm. This deletes the app, voices, notes and models. You decide whether Ollama goes as well.
+
+If Pixpaw does not start any more, use **Uninstall Pixpaw**. It is in the folder `%APPDATA%\Pixpaw` on Windows, and on a Mac in `~/Library/Application Support/Pixpaw` and in the DMG.

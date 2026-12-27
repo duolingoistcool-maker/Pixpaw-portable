@@ -3,7 +3,7 @@ const player = new Player();
 const NAMES = { cat: 'Mochi', dog: 'Bolle', hamster: 'Krümel', bunny: 'Flocke', fox: 'Ruby', penguin: 'Pingo', frog: 'Quaki' };
 let cfg; let t; let step = 0; let voices = null; let voicesError = false; let hw = null; let models = []; let lang = null;
 let why = null; let meterStream = null; let testing = false; let heard = ''; let mics = null; let commands = null;
-const STEPS = ['pet', 'look', 'voice', 'mic', 'brain', 'commands'];
+const STEPS = ['pet', 'look', 'voice', 'mic', 'brain', 'commands', 'remove'];
 const at = (name) => STEPS[step] === name;
 let sounding = null; const loading = new Map(); let jobs = null; let finished = false; let extraVoice = null;
 
@@ -190,6 +190,24 @@ function commandsView() {
     el('div', { class: 'commands' }, ...Object.entries(t('groups')).flatMap(([g, title]) => [el('h2', {}, title), el('ul', {}, ...commands.filter((c) => c.group === g).map((c) => el('li', {}, c.ex[cfg.uiLang])))]))];
 }
 
+/* ---- removing everything ---- */
+let gone = null; // { info, ollama, pictures, sure, error }
+function removeView() {
+  if (!gone) { gone = {}; pet.call('uninstall-info').then((info) => { gone = { info, ollama: info.ours && !info.others.length, pictures: true }; render(); }); }
+  const { info } = gone; const head = el('h1', {}, t('removeHead'));
+  if (!info) return [head];
+  if (gone.bye) return [head, el('p', { class: 'hint' }, t('removing'))];
+  const box = (key, label, hint) => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: gone[key], onchange: (e) => { gone[key] = e.target.checked; gone.sure = false; render(); } }), el('div', {}, t(label), hint && el('small', {}, hint)));
+  return [head, el('p', { class: 'hint' }, t('removeText', { name: cfg.name, models: info.mine.join(', ') || '–' })),
+    box('ollama', 'removeOllama', `${t(info.ours ? 'removeOurs' : 'removeOther')}${info.others.length ? ` ${t('removeMore', { list: info.others.slice(0, 6).join(', ') + (info.others.length > 6 ? ' …' : '') })}` : ''}`),
+    box('pictures', 'removePictures'),
+    !info.possible ? el('p', { class: 'why' }, t('removeMissing')) : gone.sure
+      ? el('div', { class: 'why', role: 'alert' }, el('p', {}, t('removeSure', { name: cfg.name })), el('div', { class: 'pair' }, el('button', { onclick: () => { gone.sure = false; render(); } }, t('removeNo')), el('button', { id: 'reallyRemove', class: 'red', onclick: () => { gone.bye = true; render(); pet.call('uninstall', { ollama: gone.ollama, pictures: gone.pictures }).catch((e) => { gone.bye = false; gone.error = e.message.replace(/^.*Error: /, ''); render(); }); } }, t('removeYes'))))
+      : el('p', { style: 'margin:20px 0' }, el('button', { id: 'removeAll', class: 'red', onclick: () => { gone.sure = true; render(); } }, t('removeGo'))),
+    gone.error && el('p', { class: 'why' }, gone.error),
+    el('p', { class: 'hint' }, t('removeFile')), el('p', { style: 'margin-top:10px' }, el('button', { onclick: () => pet.call('open-data') }, t('removeFolder')))].filter(Boolean);
+}
+
 /* ---- brain ---- */
 function brainView() {
   if (!hw) return [el('h1', {}, t('brainHead')), el('p', { class: 'hint' }, t('searching'))];
@@ -238,9 +256,9 @@ function render() {
   const active = document.activeElement && document.activeElement.id;
   $('tag').textContent = cfg.name;
   $('lang').textContent = cfg.uiLang === 'de' ? 'English' : 'Deutsch';
-  const names = ['stepPet', 'stepLook', 'stepVoice', 'stepMic', 'stepBrain', ...(cfg.ready ? ['stepCommands'] : [])];
+  const names = ['stepPet', 'stepLook', 'stepVoice', 'stepMic', 'stepBrain', ...(cfg.ready ? ['stepCommands', 'stepRemove'] : [])];
   $('tabs').replaceChildren(...names.map((n, i) => el('button', { class: step === i ? 'on' : '', disabled: Boolean(jobs), onclick: () => go(i) }, t(n))));
-  view.replaceChildren(...(jobs ? jobView() : [petView, lookView, voiceView, micView, brainView, commandsView][step]()));
+  view.replaceChildren(...(jobs ? jobView() : [petView, lookView, voiceView, micView, brainView, commandsView, removeView][step]()));
   view.scrollTop = top;
   if (active && $(active)) $(active).focus();
   const failed = jobs && Object.values(jobs).some((j) => j.status === 'fail');

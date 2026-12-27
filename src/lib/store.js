@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const DEFAULTS = { ready: false, name: '', species: 'cat', coat: 0, color: null, voice: null, pitch: 1.1, volume: 0.9, muted: false, pattern: 'natural', patternColor: null, micId: null, micLabel: null, facts: [], reminders: [], follow: true, trust: false, guard: true, accepted: null, acceptedAt: null, hearLang: 'both', mood: 60, sulkUntil: 0, sorrys: 0, seen: 0, model: null, speed: 0, mic: true, scale: 5, position: null, autostart: false, ui: null };
+const DEFAULTS = { ready: false, name: '', species: 'cat', coat: 0, color: null, voice: null, pitch: 1.1, volume: 0.9, muted: false, pattern: 'natural', patternColor: null, micId: null, micLabel: null, facts: [], reminders: [], follow: true, trust: false, guard: true, accepted: null, pulled: [], ollamaOurs: false, acceptedAt: null, hearLang: 'both', mood: 60, sulkUntil: 0, sorrys: 0, seen: 0, model: null, speed: 0, mic: true, scale: 5, position: null, autostart: false, ui: null };
 
 class Store {
   constructor(file) {

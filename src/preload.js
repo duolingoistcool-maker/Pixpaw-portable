@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-const CALLS = ['state', 'save', 'hardware', 'models', 'voices', 'sample', 'voice-get', 'voice-remove', 'say', 'finish', 'done', 'chat', 'hear', 'answer', 'picture', 'commands', 'mic-privacy', 'accept', 'open-data'];
+const CALLS = ['state', 'save', 'hardware', 'models', 'voices', 'sample', 'voice-get', 'voice-remove', 'say', 'finish', 'done', 'chat', 'hear', 'answer', 'picture', 'commands', 'mic-privacy', 'accept', 'open-data', 'uninstall-info', 'uninstall'];
 const SIGNALS = ['hit', 'drag', 'stop', 'menu', 'open-settings', 'typing', 'touch'];
 const EVENTS = ['state', 'job', 'voice-progress', 'reply', 'talk-key', 'hush', 'confirm', 'trick', 'feel', 'cursor', 'tab'];
 

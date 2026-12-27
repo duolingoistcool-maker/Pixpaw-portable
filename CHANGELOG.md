@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0
+- Remove Pixpaw completely: in the settings, or with "Uninstall Pixpaw" in the Pixpaw folder and in the DMG
+
 ## 0.5.0
 - Pixpaw for Mac, for Apple and Intel chips
 

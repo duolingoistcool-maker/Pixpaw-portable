@@ -134,6 +134,7 @@ const CALLS = {
   },
   done() { const w = wins.find((x) => x.key === 'setup'); if (w) w.close(); showPet(); tellState(); },
   accept(yes) { const w = wins.find((x) => x.key === 'welcome'); if (yes) store({ accepted: true }); if (w) w.close(); if (yes) begin(); else toast('Pixpaw', D('Beendet. Nichts wurde heruntergeladen.', 'Closed. Nothing was downloaded.')); },
+  'uninstall-info': () => ({ ours: true, mine: ['gemma3:1b'], others: [], possible: true }), uninstall() { const w = wins.find((x) => x.key === 'setup'); if (w) w.close(); try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } location.reload(); },
   'open-data': () => openFolder('Pixpaw', ['settings.json', 'notes.txt', 'voices', 'whisper']),
   'mic-privacy': () => {}, hear: () => ({ error: 'demo' }), picture: async (id) => { const r = reply(id); await r.finish(D('In der Demo kann ich keine Bilder ansehen. Auf deinem PC schon.', 'I cannot look at pictures in the demo. On your PC I can.')); },
   chat, answer,

@@ -13,6 +13,7 @@ const { Sentences, speakable, systemPrompt, taskMessages } = require('./lib/text
 const Commands = require('./lib/commands');
 const Actions = require('./lib/actions');
 const Mac = require('./lib/mac');
+const Uninstall = require('./lib/uninstall');
 const MAC = process.platform === 'darwin';
 const I18n = require('./ui/i18n');
 
@@ -146,6 +147,7 @@ function menuItems() {
     { label: t('trust'), type: 'checkbox', checked: store.data.trust, click: (i) => { store.set({ trust: i.checked }); broadcast(); } },
     { label: t('settings'), click: () => openSetup() },
     { label: t('legal'), click: openWelcome },
+    { label: t('removeMenu'), click: () => openSetup('remove') },
     { type: 'separator' },
     { label: t('quit'), click: () => app.quit() },
   ];
@@ -460,7 +462,7 @@ async function perform(cmd, reply) {
     }
     case 'getVision': {
       const seen = photo; photo = null; let shown = -1;
-      await ollama.pull(v, (done, total) => { const p = Math.floor(100 * done / total); if (p !== shown) { shown = p; reply.send({ progress: say('loadingEyes', { p }) }); } });
+      await pull(v, (done, total) => { const p = Math.floor(100 * done / total); if (p !== shown) { shown = p; reply.send({ progress: say('loadingEyes', { p }) }); } });
       if (reply.job.signal.aborted) return null;
       return seen ? look(reply, seen.base64, seen.question) : say('did');
     }
@@ -594,6 +596,24 @@ function changeLook(patch) {
   applyAutostart(); broadcast();
 }
 
+// Remembers what Pixpaw has downloaded, so that it can be removed again.
+async function pull(model, onProgress) {
+  const had = (await ollama.models()).some((m) => m === model || m === `${model}:latest`);
+  await ollama.pull(model, onProgress);
+  if (!had) { store.set({ pulled: [...new Set([...store.data.pulled, model])] }); noteInstall(); }
+}
+function noteInstall() { try { Uninstall.note(app.getPath('userData'), store.data); } catch (err) { console.error(err); } }
+
+// "Remove Pixpaw" in the settings. The uninstaller waits until the app has ended.
+async function uninstall({ ollama: alsoOllama, pictures }) {
+  if (!Uninstall.available()) throw new Error('The uninstaller is missing');
+  noteInstall();
+  stopTalking();
+  try { if (app.getLoginItemSettings().openAtLogin) app.setLoginItemSettings({ openAtLogin: false }); } catch (err) { console.error(err); }
+  Uninstall.start(app.getPath('userData'), { ollama: Boolean(alsoOllama), pictures: Boolean(pictures) });
+  app.quit();
+}
+
 // Timers live in the settings file, so they survive a restart.
 async function checkReminders() {
   const due = store.data.reminders.filter((r) => r.at <= Date.now());
@@ -634,9 +654,9 @@ async function finish(choice) {
       });
     }
     if (mic && (MAC || process.platform === 'win32')) await step('mic', !whisper.upToDate(), (p) => whisper.install(p));
-    await step('ollama', !(await ollama.start()), (p) => ollama.install(p));
+    await step('ollama', !(await ollama.start()), async (p) => { await ollama.install(p); store.set({ ollamaOurs: true }); noteInstall(); });
     const have = await ollama.models();
-    await step('model', !have.includes(model) && !have.includes(`${model}:latest`), (p) => ollama.pull(model, p));
+    await step('model', !have.includes(model) && !have.includes(`${model}:latest`), (p) => pull(model, p));
     report('test', 'run');
     const speed = Math.round(await ollama.measure(model).catch(() => 0));
     report('test', 'ok', { speed });
@@ -657,7 +677,7 @@ function wire() {
   handle('state', state);
   handle('save', (patch) => {
     // The window may change looks and settings, never the memory or the timers.
-    const { facts, reminders, ready, mood, sulkUntil, sorrys, accepted: a, acceptedAt, ...rest } = patch;
+    const { facts, reminders, ready, mood, sulkUntil, sorrys, accepted: a, acceptedAt, pulled, ollamaOurs, ...rest } = patch;
     changeLook(rest);
     return state();
   });
@@ -685,6 +705,12 @@ function wire() {
     buildMenu(); wake(); begin();
     if (welcomeWin) welcomeWin.close();
   });
+  handle('uninstall-info', async () => {
+    const names = (await ollama.running()) ? await ollama.models() : [];
+    const mine = [...new Set([...store.data.pulled, store.data.model].filter(Boolean))];
+    return { ours: store.data.ollamaOurs || (MAC && fs.existsSync(path.join(app.getPath('userData'), 'Ollama.app'))), mine, others: names.filter((n) => !mine.includes(n)), possible: Uninstall.available() };
+  });
+  handle('uninstall', uninstall);
   handle('open-data', () => shell.openPath(app.getPath('userData')));
   handle('done', () => { openPet(); if (setupWin) setupWin.close(); });
   handle('chat', chat);
@@ -729,6 +755,8 @@ app.on('web-contents-created', (_e, contents) => {
 
 // Starts the helpers in the background, so the first answer is quick.
 function wake() {
+  try { Uninstall.place(app.getPath('userData')); } catch (err) { console.error(err); }
+  noteInstall();
   appList();
   if (!store.data.ready) return;
   const { model, mic, voice } = store.data;

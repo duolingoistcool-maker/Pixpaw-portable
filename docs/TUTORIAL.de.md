@@ -70,4 +70,6 @@ Sag **„Was kannst du?“** für die ganze Liste. Ein paar Beispiele:
 
 ## 8. Entfernen
 
-Beende Pixpaw, lösche die .exe (oder deinstalliere es in Windows) und lösche den Ordner `%APPDATA%\Pixpaw` (auf dem Mac `~/Library/Application Support/Pixpaw`). Ollama deinstallierst du in Windows, falls du es nicht mehr brauchst.
+Rechtsklick auf das Tier, **Pixpaw löschen …** wählen und bestätigen. Das löscht App, Stimmen, Notizen und Modelle. Ob Ollama auch wegkommt, entscheidest du.
+
+Startet Pixpaw nicht mehr, nimm **Uninstall Pixpaw**. Es liegt unter Windows im Ordner `%APPDATA%\Pixpaw`, auf dem Mac in `~/Library/Application Support/Pixpaw` und in der DMG.
