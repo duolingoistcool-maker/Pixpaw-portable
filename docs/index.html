@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Pixpaw</title>
+<meta name="description" content="A tiny pixel pet that floats on your Windows desktop and talks with you.">
+<link rel="stylesheet" href="font.css"><link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<header>
+  <button id="lang"></button>
+  <h1><span lang="de">Ein kleines Tier möchte bei dir einziehen</span><span lang="en">A tiny pet would like to move in</span></h1>
+  <p><span lang="de">Es schwebt auf deinem Desktop, spricht mit dir und hilft dir am PC. Lies kurz, was es kann, was es darf und was mit deinen Daten passiert.</span><span lang="en">It floats on your desktop, talks with you and helps you on your PC. Here is what it can do, what it may do and what happens to your data.</span></p>
+  <div class="row" aria-hidden="true">
+    <canvas data-pet="frog" data-u="4"></canvas><canvas data-pet="bunny" data-u="4"></canvas><canvas data-pet="dog" data-u="4"></canvas><canvas data-pet="cat" data-u="6" data-pose="wave"></canvas><canvas data-pet="fox" data-u="4"></canvas><canvas data-pet="penguin" data-u="4"></canvas><canvas data-pet="hamster" data-u="4"></canvas>
+  </div>
+</header>
+
+<main>
+<section id="can">
+  <h2><span lang="de">Was dein Tier kann</span><span lang="en">What your pet can do</span></h2>
+  <div class="skills">
+    <div><canvas data-pet="cat" data-coat="3" data-pose="talk"></canvas><div><h3><span lang="de">Mit dir reden</span><span lang="en">Talk with you</span></h3><p><span lang="de">Du schreibst oder sprichst, es antwortet mit echter Stimme. Die Antworten entstehen auf deinem PC.</span><span lang="en">You write or speak, it answers with a real voice. The answers are made on your PC.</span></p></div></div>
+    <div><canvas data-pet="dog" data-pose="type"></canvas><div><h3><span lang="de">Am PC helfen</span><span lang="en">Help on your PC</span></h3><p><span lang="de">Programme und Ordner öffnen, Musik suchen, Lautstärke ändern, Dateien finden. Auch mehreres nacheinander.</span><span lang="en">Open programs and folders, find music, change the volume, search files. Several things in a row, too.</span></p></div></div>
+    <div><canvas data-pet="hamster" data-pose="big"></canvas><div><h3><span lang="de">An Dinge erinnern</span><span lang="en">Remind you</span></h3><p><span lang="de">Timer, Wecker, Notizen. Und es merkt sich, was du ihm über dich sagst.</span><span lang="en">Timers, alarms, notes. And it remembers what you tell it about yourself.</span></p></div></div>
+    <div><canvas data-pet="penguin" data-pose="look"></canvas><div><h3><span lang="de">Bilder ansehen</span><span lang="en">Look at pictures</span></h3><p><span lang="de">Zieh ein Bild auf dein Tier oder frag, was auf deinem Bildschirm zu sehen ist.</span><span lang="en">Drop a picture on your pet or ask what is on your screen.</span></p></div></div>
+    <div><canvas data-pet="fox" data-pose="love"></canvas><div><h3><span lang="de">Dich mögen</span><span lang="en">Like you</span></h3><p><span lang="de">Lob macht es verliebt, Streicheln auch.</span><span lang="en">Praise makes it fall in love, and so does petting.</span></p></div></div>
+    <div><canvas data-pet="bunny" data-pose="cry"></canvas><div><h3><span lang="de">Beleidigt sein</span><span lang="en">Be offended</span></h3><p><span lang="de">Bist du gemein, weint es und schweigt, bis du dich entschuldigst.</span><span lang="en">If you are mean, it cries and stays silent until you say sorry.</span></p></div></div>
+  </div>
+</section>
+
+<section id="may">
+  <h2><span lang="de">Was es darf</span><span lang="en">What it may do</span></h2>
+  <div class="may">
+    <div class="yes"><canvas data-pet="cat" data-pose="happy"></canvas><h3><span lang="de">Einfach so</span><span lang="en">Without asking</span></h3>
+      <ul><li><span lang="de">mit dir reden und rechnen</span><span lang="en">talk with you and calculate</span></li><li><span lang="de">Uhrzeit, freien Speicher und Auslastung nennen</span><span lang="en">tell the time, free space and how busy the PC is</span></li><li><span lang="de">sich bewegen und sein Aussehen ändern</span><span lang="en">move around and change its looks</span></li></ul></div>
+    <div class="ask"><canvas data-pet="cat" data-pose="big"></canvas><h3><span lang="de">Nur, wenn du es erlaubst</span><span lang="en">Only if you allow it</span></h3>
+      <ul><li><span lang="de">Programme, Dateien und Webseiten öffnen</span><span lang="en">open programs, files and websites</span></li><li><span lang="de">Ton, Helligkeit und Windows-Einstellungen ändern</span><span lang="en">change sound, brightness and Windows settings</span></li><li><span lang="de">kopierten Text, Notizen, deine IP oder den Bildschirm ansehen</span><span lang="en">look at copied text, notes, your IP or the screen</span></li><li><span lang="de">den PC herunterfahren oder den Papierkorb leeren</span><span lang="en">shut the PC down or empty the recycle bin</span></li></ul>
+      <p><span lang="de">Mit „Alles erlauben“ fällt die Frage bei harmlosen Dingen weg. Bei Gefährlichem fragt es immer, bei persönlichen Daten auch, solange der Schutz an ist.</span><span lang="en">“Allow everything” skips the question for harmless things. It always asks before dangerous things, and before personal data as long as the protection is on.</span></p></div>
+    <div class="no"><canvas data-pet="cat" data-pose="angry"></canvas><h3><span lang="de">Niemals</span><span lang="en">Never</span></h3>
+      <ul><li><span lang="de">Gespräche, Bilder oder Aufnahmen an uns schicken</span><span lang="en">send conversations, pictures or recordings to us</span></li><li><span lang="de">zuhören, ohne dass du das Mikrofon startest</span><span lang="en">listen without you starting the microphone</span></li><li><span lang="de">etwas kaufen oder Passwörter eingeben</span><span lang="en">buy anything or type passwords</span></li><li><span lang="de">selbst geschriebene Programme ausführen</span><span lang="en">run programs it wrote itself</span></li></ul></div>
+  </div>
+</section>
+
+<section id="privacy" class="text">
+  <canvas data-pet="hamster" data-pose="sleep"></canvas>
+  <h2><span lang="de">Datenschutzerklärung</span><span lang="en">Privacy policy</span></h2>
+  <div lang="de">
+    <p class="big">Kurz gesagt: Deine Gespräche bleiben auf deinem PC. Es gibt kein Konto, keine Werbung und keine Statistik über dich.</p>
+    <h3>Verantwortlich</h3><p>Pixpaw ist ein privates, kostenloses Open-Source-Projekt von <a href="https://github.com/duolingoistcool-maker/pixpaw-portable" target="_blank">duolingoistcool-maker auf GitHub</a>. Fragen kannst du dort unter „Issues“ stellen. Issues sind öffentlich, schreib also nichts Privates hinein.</p>
+    <h3>Was auf deinem PC gespeichert wird</h3>
+    <ul><li>Einstellungen: Name und Aussehen des Tiers, Stimme, Mikrofon, Position und deine Zustimmung zu dieser Seite</li><li>Notizen, Timer und alles, was es sich auf deinen Wunsch merken soll. Das liegt unverschlüsselt in einem Ordner deines Windows-Kontos.</li><li>Screenshots, die du anforderst, im Ordner „Bilder“</li><li>heruntergeladene Stimmen und Sprachmodelle</li></ul>
+    <p>Gespräche und Bilder, die du zeigst, sind nur im Arbeitsspeicher und nach dem Beenden weg. Tonaufnahmen werden sofort in Text umgewandelt und nicht aufgehoben.</p>
+    <h3>Wann Pixpaw ins Internet geht</h3>
+    <p>Dabei sieht der jeweilige Anbieter wie bei jedem Webseitenbesuch deine IP-Adresse. Es gelten dessen eigene Regeln.</p>
+    <table><tr><th>Anbieter</th><th>Wozu</th></tr><tr><td>GitHub</td><td>Programme für Sprachausgabe und Spracherkennung</td></tr><tr><td>Hugging Face</td><td>Stimmenliste, Hörproben, Stimmen, Spracherkennungsmodell</td></tr><tr><td>Ollama</td><td>Ollama selbst und die Sprachmodelle</td></tr><tr><td>Microsoft</td><td>Visual-C++-Laufzeit, falls sie fehlt</td></tr><tr><td>Open-Meteo</td><td>der Ort, wenn du nach dem Wetter fragst</td></tr><tr><td>YouTube (Google)</td><td>dein Suchbegriff, wenn du Musik abspielen lässt</td></tr><tr><td>Webseiten im Browser</td><td>dein Suchbegriff oder Text, wenn du eine Suche, Route oder Übersetzung erlaubst</td></tr></table>
+    <h3>Der Schutz für persönliche Daten</h3><p>Pixpaw erkennt zum Beispiel E-Mail-Adressen, Telefon-, Karten- und Kontonummern, Passwörter und geheime Schlüssel und warnt, bevor sie ins Internet gehen oder gespeichert werden. Der Filter arbeitet mit Mustern und kann etwas übersehen. Verlass dich nicht allein auf ihn.</p>
+    <h3>Löschen</h3><p>„Vergiss alles über mich“ löscht, was sich dein Tier gemerkt hat. Um alles zu löschen, beende Pixpaw und lösche den Ordner <code>%APPDATA%\Pixpaw</code>. Ollama und seine Modelle entfernst du über Windows wie jedes Programm. Weil deine Daten nicht bei uns liegen, können wir sie weder einsehen noch herausgeben oder löschen.</p>
+  </div>
+  <div lang="en">
+    <p class="big">In short: your conversations stay on your PC. There is no account, no advertising and no statistics about you.</p>
+    <h3>Who is responsible</h3><p>Pixpaw is a private, free open source project by <a href="https://github.com/duolingoistcool-maker/pixpaw-portable" target="_blank">duolingoistcool-maker on GitHub</a>. You can ask questions there under “Issues”. Issues are public, so do not write anything private.</p>
+    <h3>What is saved on your PC</h3>
+    <ul><li>Settings: name and looks of the pet, voice, microphone, position and that you accepted this page</li><li>Notes, timers and everything you ask it to remember. This is stored unencrypted in a folder of your Windows account.</li><li>Screenshots you ask for, in the Pictures folder</li><li>downloaded voices and language models</li></ul>
+    <p>Conversations and pictures you show are only kept in memory and are gone when you quit. Sound recordings are turned into text at once and not kept.</p>
+    <h3>When Pixpaw goes online</h3>
+    <p>As with any website you visit, the provider sees your IP address. Its own rules apply.</p>
+    <table><tr><th>Provider</th><th>What for</th></tr><tr><td>GitHub</td><td>programs for speaking and for speech recognition</td></tr><tr><td>Hugging Face</td><td>voice list, samples, voices, speech recognition model</td></tr><tr><td>Ollama</td><td>Ollama itself and the language models</td></tr><tr><td>Microsoft</td><td>Visual C++ runtime, if it is missing</td></tr><tr><td>Open-Meteo</td><td>the place, when you ask for the weather</td></tr><tr><td>YouTube (Google)</td><td>your search words, when you ask for music</td></tr><tr><td>Websites in your browser</td><td>your search words or text, when you allow a search, route or translation</td></tr></table>
+    <h3>Protection of personal data</h3><p>Pixpaw recognises things like e-mail addresses, phone, card and account numbers, passwords and secret keys, and warns before they go online or are saved. The filter works with patterns and can miss something. Do not rely on it alone.</p>
+    <h3>Deleting</h3><p>“Forget everything about me” deletes what your pet remembers. To delete everything, quit Pixpaw and delete the folder <code>%APPDATA%\Pixpaw</code>. Remove Ollama and its models through Windows like any program. As your data is not with us, we cannot see it, hand it out or delete it.</p>
+  </div>
+</section>
+
+<section id="terms" class="text">
+  <canvas data-pet="penguin" data-pose="nod"></canvas>
+  <h2><span lang="de">Nutzungsbedingungen</span><span lang="en">Terms of use</span></h2>
+  <ol lang="de">
+    <li><b>Kostenlos und offen.</b> Pixpaw steht unter der MIT-Lizenz. Du darfst es benutzen, verändern und weitergeben.</li>
+    <li><b>KI macht Fehler.</b> Antworten können falsch oder unpassend sein. Prüf Wichtiges nach und verlass dich nicht darauf, wenn es um Gesundheit, Recht, Geld oder Sicherheit geht. In einem Notfall ruf Hilfe, frag nicht dein Tier.</li>
+    <li><b>Du entscheidest.</b> Was du auf der Karte oder mit „Alles erlauben“ freigibst, geschieht auf deinen Wunsch. Speichere offene Arbeit, bevor du Programme schließen oder den PC herunterfahren lässt.</li>
+    <li><b>Benutz es fair.</b> Verwende Pixpaw nur auf Geräten, auf denen du das darfst, und nicht für Verbotenes oder um anderen zu schaden. Nimm niemanden ohne sein Einverständnis auf.</li>
+    <li><b>Fremde Teile.</b> Ollama, Piper, whisper.cpp, die Stimmen und die Sprachmodelle gehören ihren Herstellern und haben eigene Lizenzen. Für die Gemma-Modelle gelten die <a href="https://ai.google.dev/gemma/terms" target="_blank">Gemma-Bedingungen</a>, manche Stimmen sind nicht für kommerzielle Zwecke erlaubt.</li>
+    <li><b>Ohne Garantie.</b> Pixpaw wird so bereitgestellt, wie es ist. Soweit das Gesetz es erlaubt, haften die Entwickler nicht für Schäden. Deine gesetzlichen Rechte bleiben bestehen.</li>
+    <li><b>Unter 18?</b> Dann schau dir diese Seite bitte zusammen mit deinen Eltern an.</li>
+    <li><b>Änderungen.</b> Ändern sich diese Regeln, zeigt Pixpaw diese Seite noch einmal.</li>
+  </ol>
+  <ol lang="en">
+    <li><b>Free and open.</b> Pixpaw is under the MIT licence. You may use, change and share it.</li>
+    <li><b>AI makes mistakes.</b> Answers can be wrong or unsuitable. Check important things and do not rely on them for health, law, money or safety. In an emergency call for help, do not ask your pet.</li>
+    <li><b>You decide.</b> What you allow on the card or with “Allow everything” happens because you want it. Save open work before you let it close programs or shut down the PC.</li>
+    <li><b>Use it fairly.</b> Use Pixpaw only on devices where you are allowed to, and not for anything illegal or to harm others. Do not record anybody without their consent.</li>
+    <li><b>Parts by others.</b> Ollama, Piper, whisper.cpp, the voices and the language models belong to their makers and have their own licences. The <a href="https://ai.google.dev/gemma/terms" target="_blank">Gemma terms</a> apply to the Gemma models, and some voices are not allowed for commercial use.</li>
+    <li><b>No warranty.</b> Pixpaw is provided as it is. As far as the law allows, the developers are not liable for damage. Your legal rights are not affected.</li>
+    <li><b>Under 18?</b> Then please look at this page together with your parents.</li>
+    <li><b>Changes.</b> If these rules change, Pixpaw shows this page again.</li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <div id="agree" hidden>
+    <label><input type="checkbox" id="ok1"> <span lang="de">Ich habe die Datenschutzerklärung gelesen.</span><span lang="en">I have read the privacy policy.</span></label>
+    <label><input type="checkbox" id="ok2"> <span lang="de">Ich akzeptiere die Nutzungsbedingungen.</span><span lang="en">I accept the terms of use.</span></label>
+  </div>
+  <div class="buttons">
+    <button id="no" hidden><span lang="de">Ablehnen und beenden</span><span lang="en">Decline and quit</span></button>
+    <button id="yes" class="main" hidden disabled><span lang="de">Akzeptieren und einziehen lassen</span><span lang="en">Accept and let it move in</span></button>
+    <button id="data" hidden><span lang="de">Ordner mit meinen Daten öffnen</span><span lang="en">Open the folder with my data</span></button>
+    <a id="get" class="main" hidden href="https://github.com/duolingoistcool-maker/pixpaw-portable/releases/latest"><span lang="de">Pixpaw herunterladen</span><span lang="en">Download Pixpaw</span></a>
+  </div>
+</footer>
+<script src="sprites.js"></script><script src="welcome.js"></script>
+</body>
+</html>

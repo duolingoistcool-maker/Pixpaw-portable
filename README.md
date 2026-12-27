@@ -1,1 +1,95 @@
-# Pixpaw-portable
+<div align="center">
+
+<img src="docs/pets.png" width="760" alt="Seven pixel pets: cat, dog, hamster, bunny, fox, penguin and frog">
+
+# Pixpaw
+
+**A tiny pixel pet that floats on your Windows desktop, talks with you and gets things done.**<br>
+Its brain, voice and ears run on your own PC.
+
+[![Download](https://img.shields.io/badge/Download-for_Windows-ffb84d?style=for-the-badge&labelColor=2a2233)](../../releases/latest)
+[![Tutorial](https://img.shields.io/badge/Tutorial-5_minutes-cfe6e4?style=for-the-badge&labelColor=2a2233)](docs/TUTORIAL.md)
+[![Deutsch](https://img.shields.io/badge/README-Deutsch-ef4f6b?style=for-the-badge&labelColor=2a2233)](README.de.md)
+
+<img src="docs/demo.gif" width="360" alt="The cat answers a question, opens Discord after asking, falls in love after a compliment and sulks after an insult">
+
+</div>
+
+## What makes it special
+
+<table>
+<tr>
+<td width="50%" valign="top"><h3>It has feelings</h3>Praise it and hearts fly. Insult it and it cries, gets angry and stops talking to you until you say sorry.</td>
+<td width="50%" valign="top"><h3>It does things</h3>More than 70 commands in English and German. Several at once, too: <i>"Open Discord, play lofi and set the volume to 30."</i></td>
+</tr>
+<tr>
+<td valign="top"><h3>It asks first</h3>Before it opens or changes anything, a card shows exactly what will happen. Dangerous things always need your OK.</td>
+<td valign="top"><h3>It stays private</h3>Conversations never leave your PC. A filter warns before e-mail addresses, card numbers or passwords would go online.</td>
+</tr>
+<tr>
+<td valign="top"><h3>It sees</h3>Drop a picture on it or ask <i>"What do you see on my screen?"</i></td>
+<td valign="top"><h3>It is yours</h3>Seven pets, ten patterns, any colour. Listen to every voice before you download it.</td>
+</tr>
+</table>
+
+## Get started
+
+1. Download **Pixpaw-Portable** from the [latest release](../../releases/latest) and double-click it.
+2. Read what it may do, accept, and pick your pet, its looks and its voice.
+3. Press **Bring it to life**. Pixpaw finds the fastest model for your graphics card and sets up everything else, including [Ollama](https://ollama.com).
+
+> **"Windows protected your PC"?** The app is not signed yet. Click **More info**, then **Run anyway**.
+
+**You need** Windows 10 or 11 (64 bit), about 3 GB of free space and internet for the first start. A graphics card helps but is not required.
+
+<div align="center">
+<img src="docs/welcome.png" width="49%" alt="Welcome page"> <img src="docs/setup.png" width="49%" alt="Choosing a pattern">
+</div>
+
+## Try this first
+
+| Say or write | What happens |
+|---|---|
+| `Open Discord and play lofi` | does both, one after the other |
+| `Remind me in 20 minutes to do the laundry` | reminds you, even after a restart of Pixpaw |
+| `Correct the copied text` | fixes it and puts it back into your clipboard |
+| `What do you see on my screen?` | looks and explains |
+| `Again` | repeats your last request |
+| `You are so cute!` | find out |
+
+**Click** the pet to write, press **Ctrl+Shift+Space** to speak, turn the **mouse wheel** to resize it, **right-click** for settings. The [tutorial](docs/TUTORIAL.md) shows everything.
+
+## Which brain does it use?
+
+| Model | Download | Video memory | Good for |
+|---|---|---|---|
+| `gemma3:1b` | 0.8 GB | any | fastest, small talk |
+| `llama3.2:3b` | 2.0 GB | from 3 GB | everyday questions |
+| `gemma3:4b` | 3.4 GB | from 4.8 GB | better answers, sees pictures |
+| `gemma4:e4b` | 9.6 GB | from 11.5 GB | best answers |
+
+Models you already have in Ollama work as well.
+
+## Privacy and safety
+
+- No account, no ads, no statistics. Read the [privacy policy](PRIVACY.md) and the [terms](TERMS.md).
+- Pixpaw goes online only for downloads and for things you ask for, such as the weather or a web search.
+- The language model never writes its own commands. It can only pick from a short, harmless list, and your click decides.
+- Found a security problem? See [SECURITY.md](SECURITY.md).
+
+## Build it yourself
+
+```
+git clone https://github.com/duolingoistcool-maker/pixpaw-portable
+cd pixpaw-portable
+npm install
+npm start
+```
+
+`npm test` runs the tests, `npm run dist` builds the .exe files on Windows. Want to draw a new pet or teach it a command? [CONTRIBUTING.md](CONTRIBUTING.md) explains how in a few lines.
+
+## Thanks
+
+[Ollama](https://ollama.com), [Piper](https://github.com/rhasspy/piper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Electron](https://www.electronjs.org), [Open-Meteo](https://open-meteo.com) and the fonts Jersey 15 and Pixelify Sans (OFL). Voices and models have their own licences.
+
+Pixpaw is [MIT licensed](LICENSE).

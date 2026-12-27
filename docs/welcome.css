@@ -1,0 +1,46 @@
+:root { --ink: #2a2233; --soft: #5b5166; --water: #cfe6e4; --paper: #fff; --line: #d5d0dd; --sun: #ffb84d; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html[lang=de] [lang=en], html[lang=en] [lang=de] { display: none; }
+html, body { height: 100%; }
+body { display: grid; grid-template-rows: 1fr auto; font: 21px/1.35 Pixel, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); overflow: hidden; }
+body > header, body > main { grid-column: 1; }
+canvas { image-rendering: pixelated; display: block; flex: none; }
+#scroll { overflow-y: auto; min-height: 0; }
+header { position: relative; background: var(--water); text-align: center; padding: 44px 24px 0; border-bottom: 6px solid #6da06a; }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: repeating-linear-gradient(90deg, #6da06a 0 18px, #86b87f 18px 30px, #6da06a 30px 54px, #5b8f5a 54px 60px); }
+h1 { font: 48px/1.05 Pixel, sans-serif; max-width: 18ch; margin: 0 auto 12px; text-wrap: balance; }
+header p { max-width: 56ch; margin: 0 auto; }
+.row { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin-top: 26px; flex-wrap: nowrap; overflow: hidden; }
+.row canvas { flex: 0 1 auto; min-width: 0; }
+main { max-width: 900px; margin: 0 auto; padding: 44px 28px 40px; }
+h2 { font: 36px/1.1 Pixel, sans-serif; margin-bottom: 20px; }
+h3 { font: 26px/1.15 Pixel, sans-serif; margin-bottom: 4px; }
+section + section { margin-top: 58px; }
+.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 34px; }
+.skills > div { display: flex; gap: 16px; align-items: center; }
+.may { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 14px; align-items: stretch; }
+.may > div { border: 3px solid var(--ink); border-radius: 6px; padding: 16px 18px 18px; }
+.may canvas { margin: 0 auto 8px; }
+.may h3 { text-align: center; margin-bottom: 10px; }
+.may ul { padding: 0; list-style: none; } .may li { padding: 5px 0 5px 24px; position: relative; line-height: 1.2; }
+.may li::before { position: absolute; left: 0; } .may p { margin-top: 10px; font-size: 19px; line-height: 1.2; color: var(--soft); }
+.yes { background: #def3dc; } .yes li::before { content: "+"; } .ask { background: #fff3d1; } .ask li::before { content: "?"; } .no { background: #ffe0e0; } .no li::before { content: "x"; }
+.text { position: relative; } .text > canvas { position: absolute; right: 0; top: -34px; }
+.text h2 { padding-right: 130px; } .text h3 { margin-top: 24px; } .text p, .text li { max-width: 72ch; } .text ul, .text ol { padding-left: 26px; } .text li { padding: 4px 0; } .text p + p, .text ul + p { margin-top: 10px; }
+.big { font-size: 26px; line-height: 1.25; padding-right: 120px; }
+b { font-weight: normal; background: var(--water); padding: 0 5px; }
+table { border-collapse: collapse; width: 100%; margin-top: 10px; } th, td { text-align: left; border-bottom: 2px solid var(--line); padding: 7px 14px 7px 0; vertical-align: top; font-weight: normal; } th { color: var(--soft); }
+code { font: inherit; background: var(--water); padding: 0 5px; user-select: all; }
+a { color: inherit; }
+button, a.main { font: inherit; color: inherit; cursor: pointer; border: 2px solid var(--ink); border-radius: 5px; background: var(--paper); padding: 6px 14px; text-decoration: none; }
+button:hover { background: var(--water); }
+.main { background: var(--sun) !important; box-shadow: 0 3px 0 var(--ink); } .main:hover { background: #ffc872 !important; } .main:active { transform: translateY(3px); box-shadow: none; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#lang { position: absolute; right: 14px; top: 12px; z-index: 1; border-color: transparent; background: none; text-decoration: underline; }
+footer { border-top: 3px solid var(--ink); padding: 12px 24px 15px; display: flex; gap: 12px 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--paper); }
+footer label { display: flex; gap: 10px; align-items: center; cursor: pointer; } footer input { width: 19px; height: 19px; accent-color: var(--ink); }
+.buttons { display: flex; gap: 12px; margin-left: auto; flex-wrap: wrap; }
+@media (max-width: 760px) { h1 { font-size: 36px; } .skills, .may { grid-template-columns: 1fr; } .row canvas:nth-child(1), .row canvas:nth-child(7), .row canvas:nth-child(2) { display: none; } .big { padding-right: 0; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

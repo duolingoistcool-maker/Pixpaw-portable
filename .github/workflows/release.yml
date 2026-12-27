@@ -1,0 +1,25 @@
+# Push a tag such as v0.4.0: builds both .exe files and prepares a draft release.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - name: Checksums and draft release
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem dist/Pixpaw-*.exe
+          $files | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content SHA256SUMS.txt
+          gh release create "$env:GITHUB_REF_NAME" $files SHA256SUMS.txt --draft --title "Pixpaw $env:GITHUB_REF_NAME" --notes-file docs/RELEASE.md
+        env:
+          GH_TOKEN: ${{ github.token }}
