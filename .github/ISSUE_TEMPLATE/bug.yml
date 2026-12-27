@@ -1,0 +1,17 @@
+name: Something does not work
+description: Etwas funktioniert nicht
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "Please do not post private data. Bitte keine privaten Daten posten." }
+  - type: textarea
+    id: what
+    attributes: { label: "What happened? / Was ist passiert?" }
+    validations: { required: true }
+  - type: textarea
+    id: said
+    attributes: { label: "What did you say or click? / Was hast du gesagt oder geklickt?" }
+  - type: input
+    id: version
+    attributes: { label: "Pixpaw version, Windows version, graphics card" }
+    validations: { required: true }

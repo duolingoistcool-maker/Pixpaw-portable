@@ -1,0 +1,51 @@
+{
+  "name": "pixpaw",
+  "productName": "Pixpaw",
+  "version": "0.4.0",
+  "description": "A tiny pixel pet that floats on your Windows desktop and talks with you. 100% local.",
+  "main": "src/main.js",
+  "license": "MIT",
+  "author": "duolingoistcool-maker",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unit.test.js",
+    "icon": "node build/make-icon.js",
+    "dist": "electron-builder --win --x64 --publish never",
+    "smoke": "node test/smoke.js",
+    "site": "node build/make-site.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.pixpaw.pet",
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "LICENSE"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Pixpaw-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Pixpaw-Portable-${version}.${ext}"
+    }
+  },
+  "private": true,
+  "homepage": "https://github.com/duolingoistcool-maker/pixpaw-portable#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duolingoistcool-maker/pixpaw-portable.git"
+  },
+  "bugs": "https://github.com/duolingoistcool-maker/pixpaw-portable/issues"
+}
