@@ -170,10 +170,11 @@ static class Hands {
   static void Main(string[] args) {
     try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch (EntryPointNotFoundException) { }
     if (args.Length > 0) uint.TryParse(args[0], out owner);
-    Console.InputEncoding = new UTF8Encoding(false); var o = new System.IO.StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
+    // Without a console window Console.In cannot be told to use UTF-8.
+    var input = new System.IO.StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)); var o = new System.IO.StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
     var json = new JavaScriptSerializer { MaxJsonLength = 50000000 };
     string line;
-    while ((line = Console.ReadLine()) != null) {
+    while ((line = input.ReadLine()) != null) {
       if (line.Length == 0) continue;
       object id = null;
       try { var q = json.Deserialize<Dictionary<string, object>>(line); id = q["id"]; o.WriteLine(json.Serialize(new { id = id, result = Do(q) })); }
