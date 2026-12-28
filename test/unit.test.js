@@ -183,6 +183,13 @@ test('takes stage directions out, also when they arrive in pieces', () => {
   }
 });
 
+test('looks at a picture again only when it is meant', () => {
+  const { aboutPicture } = require('../src/lib/text');
+  for (const x of ['Was ist auf dem Bild links?', 'What colour is the frog?', 'siehst du noch einen Hund?', 'how many animals are there?']) assert.ok(aboutPicture(x), x);
+  for (const x of ['Danke!', 'Was ist deine Lieblingsmusik?', 'tell me a joke', 'öffne discord', 'wie geht es dir']) assert.ok(!aboutPicture(x), x);
+  assert.ok(!/h\.images/.test(fs.readFileSync(path.join(__dirname, '../src/main.js'), 'utf8')));
+});
+
 test('notices the language of a message', () => {
   const { guessLanguage } = require('../src/lib/text');
   for (const x of ['du bist süß', 'ich dich auch', 'Was machst du gerade?', 'sei wieder normal', 'Tu mal so, als ob du sauer bist']) assert.equal(guessLanguage(x), 'de', x);
