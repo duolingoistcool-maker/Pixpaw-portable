@@ -31,7 +31,29 @@ Choose an animal and a name, then its fur, pattern and colours.
 
 Press **Set up**. The downloads take a few minutes.
 
-## 5. The window
+## 5. The pet on the desktop
+
+| You want to | Do this |
+|---|---|
+| write | click the pet |
+| speak | `Ctrl+Shift+Space`, or the microphone button |
+| stop it | `Esc`, or the stop button |
+| move it | drag it. It also walks a little by itself. You can turn that off with a right click. |
+| see chats, notes and settings | right-click the pet |
+| quit | right-click the pet, then **Quit Pixpaw** |
+
+### Tasks on the screen (Windows)
+
+Open the window it should work in, then tell it what to do:
+
+- "Help me play this YouTube video", "Start the second video"
+- "Click on Like", "Type cat videos into the search box", "Scroll down"
+- "Upload my new video to YouTube". It asks for the title, whether the video is made for kids and who may see it. Sign in to YouTube yourself before. The last step needs your OK.
+- For anything else press the arrow button in front of the text field and describe the task, for example "turn on the dark theme on this page".
+
+A frame around the screen shows that it is reading the window, and a paw shows where it presses. It needs a model that can follow steps: under **Settings > Brain** you can download the one that fits your card. Difficult tasks still go wrong sometimes. Watch it, and press `Esc` if something is not right.
+
+## 6. The chat window
 
 | You want to | Do this |
 |---|---|
@@ -43,9 +65,9 @@ Press **Set up**. The downloads take a few minutes.
 | find an old chat | it is on the left. The x deletes it. |
 | see notes, reminders and what it remembers | **Notes** on the left |
 
-Closing the window ends Pixpaw completely. If reminders should still arrive, turn on **Settings > General > Keep running when I close the window**.
+Closing the window only hides it. The pet stays on the desktop.
 
-## 6. Personality and brain
+## 7. Personality and brain
 
 Under **Settings > Personality** you decide how your pet behaves:
 
@@ -56,7 +78,7 @@ Under **Settings > Personality** you decide how your pet behaves:
 
 Under **Settings > Brain** you choose the model, how long the answers are, how creative it is and how much of the chat it remembers. A bigger model plays its character much better.
 
-## 7. Commands
+## 8. Commands
 
 Click **What I can do** for the full list. Everyday words are fine: "Could you open roblox.com for me?" Some favourites:
 
@@ -70,9 +92,7 @@ Click **What I can do** for the full list. Everyday words are fine: "Could you o
 
 **The card** shows what is about to happen. *Allow* does it once. *Always allow* stops asking for harmless things. Shutting down, restarting, sleeping, emptying the recycle bin and large downloads always ask. So does everything with personal data, unless you turn that protection off under **Settings > General**. Afterwards a line such as "Opened Chrome" shows what was done.
 
-Pixpaw cannot see your screen and cannot take screenshots.
-
-## 8. If something does not work
+## 9. If something does not work
 
 | Problem | Try this |
 |---|---|
@@ -84,7 +104,7 @@ Pixpaw cannot see your screen and cannot take screenshots.
 | It cannot find a program | Use the name from the start menu. |
 | My virus scanner complains | Do not turn it off. Compare the file with `SHA256SUMS.txt` in the release and open an issue with the exact message. |
 
-## 9. Remove it
+## 10. Remove it
 
 Open **Settings > Remove** and confirm. This deletes the app, voices, chats, notes and models. You decide whether Ollama goes as well.
 

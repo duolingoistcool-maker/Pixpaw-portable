@@ -1,8 +1,8 @@
 {
   "name": "pixpaw",
   "productName": "Pixpaw",
-  "version": "0.7.0",
-  "description": "A private assistant for your PC with a pixel pet. Brain, voice and hearing run on your own computer.",
+  "version": "0.8.0",
+  "description": "A small AI assistant that lives on your desktop and helps with a mouse of its own. 100% local.",
   "main": "src/main.js",
   "license": "MIT",
   "author": "duolingoistcool-maker",

@@ -4,7 +4,7 @@
 
 # Pixpaw
 
-**A private AI assistant for your PC, with a pixel pet that has a character of its own.**<br>
+**A small AI assistant that lives on your desktop, has a character of its own and helps with a mouse of its own.**<br>
 Brain, voice and hearing run on your own computer. For Windows and Mac.
 
 [![Download](https://img.shields.io/badge/Download-Windows_and_Mac-ffb84d?style=for-the-badge&labelColor=2a2233)](../../releases/latest)
@@ -20,14 +20,14 @@ Brain, voice and hearing run on your own computer. For Windows and Mac.
 <table>
 <tr>
 <td width="50%" valign="top"><h3>It has a character</h3>It has favourites, remembers what it said, and shows feelings. <i>"Pretend to be angry"</i> works, too. Under <b>Settings > Personality</b> you decide how it behaves.</td>
-<td width="50%" valign="top"><h3>It does things</h3>More than 70 commands in English and German, in everyday words. Several at once: <i>"Open Discord, play lofi and set the volume to 30."</i> A line in the chat shows what was done.</td>
+<td width="50%" valign="top"><h3>It does things</h3>More than 70 commands in English and German, in everyday words. On Windows it also clicks and types for you: <i>"Help me play this YouTube video"</i> or <i>"Upload my new video to YouTube"</i>.</td>
 </tr>
 <tr>
 <td valign="top"><h3>It asks first</h3>Before it opens or changes anything, a card shows exactly what will happen. Dangerous things always need your OK.</td>
 <td valign="top"><h3>It stays private</h3>Chats never leave your PC. A filter warns before e-mail addresses, card numbers or passwords would go online.</td>
 </tr>
 <tr>
-<td valign="top"><h3>It leaves you alone</h3>It lives in a normal window. It cannot see your screen, takes no screenshots, shows no ads, and only talks when you ask something or a reminder is due. Close the window and it is gone.</td>
+<td valign="top"><h3>It leaves you alone</h3>It sits on your desktop, takes a little walk now and then and stays quiet. It looks at your screen only during a task that you have allowed, and a frame shows it. No ads.</td>
 <td valign="top"><h3>It is yours</h3>Seven pets, ten patterns, any colour, and more than 100 voices. Listen to every voice before you download it.</td>
 </tr>
 </table>
@@ -52,6 +52,8 @@ Brain, voice and hearing run on your own computer. For Windows and Mac.
 
 | Say or write | What happens |
 |---|---|
+| `Click on Like` | finds the button in the window in front and presses it (Windows) |
+| `Upload my new video to YouTube` | goes through all steps and asks before the last one (Windows) |
 | `Open Discord and play lofi` | does both, one after the other |
 | `Remind me in 20 minutes to do the laundry` | reminds you, even after a restart of Pixpaw |
 | `Correct the copied text` | fixes it and puts it back into your clipboard |
@@ -60,7 +62,7 @@ Brain, voice and hearing run on your own computer. For Windows and Mac.
 | `Again` | repeats your last request |
 | `Pretend to be sad` | it plays along until you say "be yourself again" |
 
-**Write** in the text field or press **Ctrl+Shift+Space** to speak. Your chats, notes and reminders are on the left. The [tutorial](docs/TUTORIAL.md) shows everything.
+**Click** the pet to write, press **Ctrl+Shift+Space** to speak, **right-click** for chats, notes and settings. The arrow button in front of the text field means: do this on my screen. The [tutorial](docs/TUTORIAL.md) shows everything.
 
 ## Which brain does it use?
 
@@ -72,6 +74,10 @@ Brain, voice and hearing run on your own computer. For Windows and Mac.
 | `gemma4:e4b` | 9.6 GB | from 11.5 GB | best answers |
 
 Models you already have in Ollama work as well.
+
+## Tasks on the screen
+
+Pixpaw reads the names of buttons and texts in the window in front, chooses the next step with the model on your PC, moves its paw there and presses. That works best with `qwen3.5:4b` (3.4 GB, fits on a card with 6 GB). It is slower than you and can make mistakes, so watch it. **Esc** stops it at once. It never types passwords, and it asks before it sends, buys, deletes, installs or publishes anything. Only on Windows for now.
 
 ## Privacy and safety
 

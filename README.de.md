@@ -4,7 +4,7 @@
 
 # Pixpaw
 
-**Ein privater KI-Assistent für deinen PC, mit einem Pixel-Tier, das einen eigenen Charakter hat.**<br>
+**Ein kleiner KI-Assistent, der auf deinem Desktop lebt, einen eigenen Charakter hat und mit einer eigenen Maus hilft.**<br>
 Gehirn, Stimme und Gehör laufen auf deinem eigenen Computer. Für Windows und Mac.
 
 [![Download](https://img.shields.io/badge/Download-Windows_und_Mac-ffb84d?style=for-the-badge&labelColor=2a2233)](../../releases/latest)
@@ -21,7 +21,8 @@ Gehirn, Stimme und Gehör laufen auf deinem eigenen Computer. Für Windows und M
 - **Es erledigt Dinge.** Über 70 Befehle in Alltagssprache auf Deutsch und Englisch, auch mehrere auf einmal: „Öffne Discord, spiel Lofi und Lautstärke auf 30.“ Eine Zeile im Chat zeigt, was gemacht wurde.
 - **Es fragt vorher.** Eine Karte zeigt genau, was passieren wird. Gefährliches braucht immer dein OK.
 - **Es bleibt privat.** Chats verlassen deinen PC nicht. Ein Filter warnt, bevor E-Mail-Adressen, Kartennummern oder Passwörter ins Internet gehen würden.
-- **Es lässt dich in Ruhe.** Es lebt in einem normalen Fenster, kann deinen Bildschirm nicht sehen, macht keine Screenshots, zeigt keine Werbung und redet nur, wenn du etwas fragst oder eine Erinnerung fällig ist. Fenster zu, und es ist weg.
+- **Es klickt und tippt für dich (Windows).** „Hilf mir, das YouTube-Video abzuspielen“ oder „Lad mein neues Video auf YouTube hoch“. Vor Knöpfen wie „Senden“, „Kaufen“ oder „Veröffentlichen“ fragt es immer, und **Esc** stoppt es sofort.
+- **Es lässt dich in Ruhe.** Es sitzt still auf dem Desktop und läuft ab und zu ein Stück. Auf den Bildschirm schaut es nur während einer Aufgabe, die du erlaubt hast. Ein Rahmen zeigt das. Keine Werbung.
 - **Es ist deins.** Sieben Tiere, zehn Muster, jede Farbe und über 100 Stimmen zum Anhören.
 
 Die App startet auf Englisch. Auf Deutsch stellst du sie unter **Settings > General > Language**.

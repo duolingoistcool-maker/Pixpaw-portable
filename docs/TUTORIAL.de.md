@@ -29,7 +29,29 @@ Such Tierart und Namen aus, danach Fell, Muster und Farben.
 
 Klick auf **Einrichten**. Die Downloads dauern ein paar Minuten.
 
-## 5. Das Fenster
+## 5. Das Tier auf dem Desktop
+
+| Du willst | So geht’s |
+|---|---|
+| schreiben | das Tier anklicken |
+| sprechen | `Strg+Umschalt+Leertaste` oder der Mikrofon-Knopf |
+| es stoppen | `Esc` oder der Stopp-Knopf |
+| es verschieben | ziehen. Es läuft auch selbst ab und zu ein Stück, das schaltest du per Rechtsklick aus. |
+| Chats, Notizen und Einstellungen sehen | Rechtsklick auf das Tier |
+| es beenden | Rechtsklick auf das Tier, dann **Pixpaw beenden** |
+
+### Aufgaben auf dem Bildschirm (Windows)
+
+Öffne das Fenster, in dem es arbeiten soll, und sag, was zu tun ist:
+
+- „Hilf mir, das YouTube-Video abzuspielen“, „Start the second video“
+- „Klick auf Gefällt mir“, „Schreib Katzenvideos in das Suchfeld“, „Scroll runter“
+- „Lad mein neues Video auf YouTube hoch“. Es fragt nach dem Titel, ob das Video für Kinder ist und wer es sehen darf. Melde dich vorher selbst bei YouTube an. Der letzte Schritt braucht dein OK.
+- Für alles andere drück den Pfeil-Knopf vor dem Textfeld und beschreib die Aufgabe, zum Beispiel „schalte auf dieser Seite das dunkle Design ein“.
+
+Ein Rahmen um den Bildschirm zeigt, dass es das Fenster liest, und eine Pfote zeigt, wo es drückt. Dafür braucht es ein Modell, das Schritten folgen kann: Unter **Einstellungen > Gehirn** lädst du das passende. Schwierige Aufgaben gehen trotzdem manchmal schief. Schau zu und drück `Esc`, wenn etwas nicht stimmt.
+
+## 6. Das Chat-Fenster
 
 | Du willst | So geht’s |
 |---|---|
@@ -41,9 +63,9 @@ Klick auf **Einrichten**. Die Downloads dauern ein paar Minuten.
 | einen alten Chat finden | er steht links. Das x löscht ihn. |
 | Notizen, Erinnerungen und Gemerktes sehen | links auf **Notizen** |
 
-Schließt du das Fenster, ist Pixpaw komplett beendet. Sollen Erinnerungen trotzdem ankommen, schalte **Einstellungen > Allgemein > Weiterlaufen, wenn ich das Fenster schließe** ein.
+Schließt du das Fenster, ist es nur ausgeblendet. Das Tier bleibt auf dem Desktop.
 
-## 6. Persönlichkeit und Gehirn
+## 7. Persönlichkeit und Gehirn
 
 Unter **Einstellungen > Persönlichkeit** bestimmst du, wie sich dein Tier benimmt:
 
@@ -54,7 +76,7 @@ Unter **Einstellungen > Persönlichkeit** bestimmst du, wie sich dein Tier benim
 
 Unter **Einstellungen > Gehirn** wählst du das Modell, wie lang und wie kreativ die Antworten sind und wie viel vom Chat es sich merkt. Ein größeres Modell spielt seinen Charakter viel besser.
 
-## 7. Befehle
+## 8. Befehle
 
 Klick auf **Was ich kann** für die ganze Liste. Alltagssprache reicht: „Öffne für mich roblox.com“. Ein paar Beispiele:
 
@@ -68,9 +90,7 @@ Klick auf **Was ich kann** für die ganze Liste. Alltagssprache reicht: „Öffn
 
 **Die Karte** zeigt, was gleich passiert. *Erlauben* macht es einmal. *Immer erlauben* fragt bei Harmlosem nicht mehr. Herunterfahren, Neustart, Standby, Papierkorb leeren und große Downloads fragen immer. Persönliches auch, solange du den Schutz unter **Einstellungen > Allgemein** nicht ausschaltest. Danach zeigt eine Zeile wie „Chrome geöffnet“, was gemacht wurde.
 
-Pixpaw kann deinen Bildschirm nicht sehen und keine Screenshots machen.
-
-## 8. Wenn etwas nicht klappt
+## 9. Wenn etwas nicht klappt
 
 | Problem | Versuch das |
 |---|---|
@@ -82,7 +102,7 @@ Pixpaw kann deinen Bildschirm nicht sehen und keine Screenshots machen.
 | Es findet ein Programm nicht | Nimm den Namen aus dem Startmenü. |
 | Mein Virenscanner meckert | Schalte ihn nicht aus. Vergleich die Datei mit `SHA256SUMS.txt` im Release und melde die genaue Meldung als Issue. |
 
-## 9. Entfernen
+## 10. Entfernen
 
 Öffne **Einstellungen > Löschen** und bestätige. Das löscht App, Stimmen, Chats, Notizen und Modelle. Ob Ollama auch wegkommt, entscheidest du.
 

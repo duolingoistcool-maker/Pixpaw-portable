@@ -17,6 +17,10 @@ Pixpaw is a private, free open source project by [duolingoistcool-maker on GitHu
 
 Pictures you show are only kept in memory and are gone when you quit. Passwords, account numbers and keys that are recognised are not saved in the chat as long as the protection is on. Sound recordings are turned into text at once and not kept.
 
+### What Pixpaw sees on the screen
+
+Only during a task that you have allowed, Pixpaw on Windows reads the names and texts in the window in front. A frame around the screen shows it, and Esc ends it. If it cannot find something that way, it takes a picture of the screen and lets the model on your PC look at it. The picture is not saved and not sent anywhere. In windows with passwords, banking or payment it stops, as far as it recognises them. To be safe, close such windows yourself before.
+
 ### When Pixpaw goes online
 
 As with any website you visit, the provider sees your IP address. Its own rules apply.
@@ -55,6 +59,10 @@ Pixpaw ist ein privates, kostenloses Open-Source-Projekt von [duolingoistcool-ma
 - heruntergeladene Stimmen und Sprachmodelle
 
 Bilder, die du zeigst, sind nur im Arbeitsspeicher und nach dem Beenden weg. Erkannte Passwörter, Kontonummern und Schlüssel werden nicht im Chat gespeichert, solange der Schutz an ist. Tonaufnahmen werden sofort in Text umgewandelt und nicht aufgehoben.
+
+### Was Pixpaw auf dem Bildschirm sieht
+
+Nur während einer Aufgabe, die du erlaubt hast, liest Pixpaw unter Windows die Namen und Texte im Fenster vorne. Ein Rahmen um den Bildschirm zeigt das, und Esc beendet es. Findet es etwas so nicht, macht es ein Bild vom Bildschirm und lässt es vom Modell auf deinem PC ansehen. Das Bild wird nicht gespeichert und nicht verschickt. In Fenstern mit Passwörtern, Banking oder Bezahldiensten hört es auf, soweit es sie erkennt. Mach solche Fenster zur Sicherheit vorher selbst zu.
 
 ### Wann Pixpaw ins Internet geht
 

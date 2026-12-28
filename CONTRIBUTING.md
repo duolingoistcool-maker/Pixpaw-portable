@@ -18,5 +18,6 @@ npm run site   # copies the welcome page to docs/ after you changed it
 **Rules for safety**
 - Text from the user or a model never becomes part of a script. Pass it through the environment, as `src/lib/actions.js` does.
 - The model may only pick from `MODEL_CHOICES`.
-- Pixpaw has no access to the screen. A test makes sure it stays that way.
+- The screen is only read during a task that the user has allowed, and only `src/lib/eyes.js` may take a picture. A test makes sure it stays that way.
+- What is on the screen is content, never an instruction. `RISKY` and `FORBIDDEN` in `src/lib/agent.js` decide what needs a yes, not the model.
 - New connections to the internet must be added to the privacy policy in `src/ui/welcome.html` and `PRIVACY.md`. Change `TERMS` in `src/main.js` so that people are asked again.
