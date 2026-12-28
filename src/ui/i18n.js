@@ -216,6 +216,9 @@
       taskModel: 'Brain for tasks',
       taskModelNone: 'not downloaded yet',
       taskModelGet: 'Download {v} ({gb} GB)',
+      looking: 'I am looking at the picture … {n} s',
+      lookingLong: 'I am looking at the picture … {n} s. The first time takes longer, because the brain has to load.',
+      pictureSlow: 'That took too long, so I stopped. {v} is probably too big for this PC. Try a smaller one, for example qwen3.5:2b.',
     },
     de: {
       stepRemove: 'Löschen', removeMenu: 'Pixpaw löschen …', removeHead: 'Pixpaw vollständig löschen', removeText: 'Gelöscht werden die App, Stimmen, Spracherkennung, Einstellungen, Chats, Notizen, alles, was {name} sich gemerkt hat, und diese KI-Modelle: {models}. Das lässt sich nicht rückgängig machen.', removeOllama: 'Auch Ollama selbst und alle seine Modelle löschen', removeOurs: 'Ollama wurde von Pixpaw installiert.', removeOther: 'Nur ankreuzen, wenn du Ollama sonst nicht benutzt.', removeMore: 'Das würde auch löschen: {list}.', removePictures: 'Auch die Screenshots löschen, die ältere Versionen unter „Bilder > Pixpaw“ gespeichert haben', removeGo: 'Pixpaw löschen …', removeSure: 'Wirklich alles löschen?', removeYes: 'Ja, alles löschen', removeNo: 'Nein, behalten', removing: 'Pixpaw schließt sich jetzt und wird gelöscht.', removeFolder: 'Pixpaw-Ordner öffnen', removeFile: 'Startet Pixpaw nicht mehr, nimm „Uninstall Pixpaw“ im Pixpaw-Ordner.', removeMissing: 'Das Löschprogramm gibt es nur in der fertigen App.',
@@ -433,6 +436,9 @@
       taskModel: 'Gehirn für Aufgaben',
       taskModelNone: 'noch nicht geladen',
       taskModelGet: '{v} laden ({gb} GB)',
+      looking: 'Ich schaue mir das Bild an … {n} s',
+      lookingLong: 'Ich schaue mir das Bild an … {n} s. Beim ersten Mal dauert es länger, weil das Gehirn laden muss.',
+      pictureSlow: 'Das hat zu lange gedauert, deshalb habe ich aufgehört. {v} ist wohl zu groß für diesen PC. Nimm ein kleineres, zum Beispiel qwen3.5:2b.',
     },
   };
   // The app says "Mac" on a Mac.

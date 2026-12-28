@@ -5,6 +5,7 @@
 - Windows: Pixpaw can work on the screen with a mouse of its own. It reads the buttons in the window in front, clicks, types and scrolls. A frame shows it, Esc stops it
 - Windows: "Help me play this YouTube video" and "Upload my new video to YouTube"
 - It asks before it sends, buys, deletes, installs or publishes anything, and stays away from passwords, banking and payment
+- Pictures: answers much sooner, shows that it is working, and never stays silent
 - New brain for tasks: qwen3.5:4b fits on a graphics card with 6 GB
 
 ## 0.7.0
