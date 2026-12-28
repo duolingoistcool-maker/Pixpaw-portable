@@ -306,7 +306,9 @@ test('clicks by name, asks before risky things and stays away from passwords and
   s = stage([{ elements: [{ name: 'Like' }, { name: 'Subscribe' }] }]); await s.agent.click('subscribe'); assert.deepEqual(s.log, ['ask pressSure:Subscribe', 'press Subscribe']);
   s = stage([{ elements: [{ name: 'Delete' }] }], { confirm: async () => false }); await assert.rejects(s.agent.click('delete'), /denied/); assert.deepEqual(s.log, []);
   s = stage([{ window: { title: 'PayPal' }, elements: [{ name: 'Next' }] }]); await assert.rejects(s.agent.click('next'), /forbidden/);
-  s = stage([{ elements: [{ role: 'field', name: 'Password', password: true }] }]); await assert.rejects(s.agent.type('x', 'password'), /notFound/); assert.deepEqual(s.log, []);
+  s = stage([{ elements: [{ role: 'field', name: 'Password', password: true }] }]); await assert.rejects(s.agent.type('x', 'password'), /password/); assert.deepEqual(s.log, []);
+  s = stage([{ elements: [{ role: 'field', name: 'Address and search bar' }] }]); await assert.rejects(s.agent.type('x', 'name field'), /notFound/); assert.deepEqual(s.log, []);
+  let tries = 0; s = stage([{ elements: [{ name: 'Like' }] }], { act: async () => { if (!tries++) throw new Error('gone'); } }); await s.agent.click('like'); assert.equal(tries, 2);
   s = stage([{ elements: [{ name: 'Next' }] }], { alive: () => false }); await assert.rejects(s.agent.click('next'), /stopped/);
   for (const n of ['Jetzt kaufen', 'Send', 'Veröffentlichen', 'Löschen', 'Sign in', 'Installieren']) assert.ok(risky({ role: 'button', name: n }), n);
   for (const n of ['Next', 'Play', 'Weiter', 'Dunkles Design']) assert.ok(!risky({ role: 'button', name: n }), n);

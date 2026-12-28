@@ -73,13 +73,23 @@ class Agent {
   async press(el, { quiet = false, detail } = {}) {
     if (el.password) throw new Stop('password');
     await this.allowed(el, detail); await this.aim(el); this.check();
-    await this.act('press', { n: el.n });
+    await this.again(el, () => this.act('press', { n: el.n }));
     if (!quiet) this.note(this.say('pressed', { v: el.name }));
+  }
+  // Pages often redraw a button just before it is pressed. Then the same one is
+  // looked up once more. Something else is never pressed instead.
+  async again(el, work) {
+    try { return await work(); } catch (err) {
+      if (!['gone', 'window changed'].includes(err.message)) throw err;
+      await sleep(400); const same = (await this.look()).elements.find((e) => e.role === el.role && e.name === el.name && Math.abs(e.x - el.x) < 60 && Math.abs(e.y - el.y) < 60);
+      if (!same) throw new Stop('changed');
+      Object.assign(el, same); return work();
+    }
   }
   async write(el, text, { enter = false, quiet = false } = {}) {
     if (el.password) throw new Stop('password');
     await this.aim(el); this.check();
-    await this.act('write', { n: el.n, text, enter });
+    await this.again(el, () => this.act('write', { n: el.n, text, enter }));
     if (!quiet) this.note(this.say('wrote', { v: text.length > 60 ? `${text.slice(0, 59)}…` : text }));
   }
 
@@ -95,7 +105,11 @@ class Agent {
     await this.act('point', at); this.note(this.say('pressed', { v: words }));
   }
   async type(text, where) {
-    const s = await this.look(); const fields = s.elements.filter((e) => e.role === 'field' && !e.off && !e.password);
+    if (/passwor[dt]|kennwort|(?<![\p{L}])pin(?![\p{L}])/iu.test(where || '')) throw new Stop('password');
+    // The address bar of the browser is only meant if somebody says so.
+    const bar = /^(?:address and search bar|adress- und suchleiste|search or enter web address|mit .* suchen oder adresse eingeben|address field|adressfeld)/i;
+    const s = await this.look(); if (s.elements.some((e) => e.password && e.focus)) throw new Stop('password');
+    const fields = s.elements.filter((e) => e.role === 'field' && !e.off && !e.password && (!bar.test(e.name) || /adress|address|url/i.test(where || '')));
     const el = (where && best(fields, where, ['field'])) || (where && /such|search/i.test(where) && fields.find((f) => /such|search/i.test(f.name + f.id))) || fields.find((f) => f.focus) || (fields.length === 1 ? fields[0] : null);
     if (!el) throw new Stop('notFound', where || this.say('aField'));
     await this.write(el, text, { enter: /such|search/i.test(`${where} ${el.name}`) });
@@ -115,7 +129,7 @@ class Agent {
     if (!which) {
       const p = player();
       if (p.play) { await this.press(p.play); return true; }
-      if (p.pause) { this.note(this.say('alreadyPlaying')); return true; }
+      if (p.pause) { this.note(this.say('alreadyPlaying')); return 'already'; }
     }
     const videos = s.elements.filter((e) => e.role === 'link' && e.h > 14 && !/shorts|sponsored|gesponsert|playlist|mix\b/i.test(e.name) && (/\d+\s*(?:minutes?|seconds?|hours?|minuten?|sekunden?|stunden?)/i.test(e.name) || (e.name.length > 18 && /video-title/i.test(e.id))));
     const el = typeof which === 'string' ? best(videos, which, ['link']) : videos[Math.max(0, which - 1)];

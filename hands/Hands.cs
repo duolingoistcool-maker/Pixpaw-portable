@@ -87,7 +87,7 @@ static class Hands {
         bool invoke = true.Equals(e.GetCachedPropertyValue(AutomationElement.IsInvokePatternAvailableProperty));
         if (role == "image" && !invoke) continue;
         // The page of an editor such as Notepad is a place to write, a web page is not.
-        if (role == "document" && (c.ClassName.StartsWith("RichEdit") || c.ClassName == "Scintilla" || (c.IsKeyboardFocusable && false.Equals(e.GetCachedPropertyValue(ValuePattern.IsReadOnlyProperty, true))))) role = "field";
+        if (role == "document" && (c.ClassName.StartsWith("RichEdit") || c.ClassName == "Edit" || c.ClassName == "Scintilla" || (c.IsKeyboardFocusable && false.Equals(e.GetCachedPropertyValue(ValuePattern.IsReadOnlyProperty, true))))) role = "field";
         if (name == "" && role != "field") continue;
         string value = ""; if (!c.IsPassword && (role == "field" || role == "list" || role == "slider")) value = Cut(e.GetCachedPropertyValue(ValuePattern.ValueProperty) as string, 200);
         object t = e.GetCachedPropertyValue(TogglePattern.ToggleStateProperty, true), s = e.GetCachedPropertyValue(SelectionItemPattern.IsSelectedProperty, true);
@@ -101,7 +101,13 @@ static class Hands {
 
   static AutomationElement Get(IDictionary<string, object> q) { int n = Convert.ToInt32(q["n"]); if (n < 0 || n >= seen.Count) throw new Exception("gone"); return seen[n]; }
   // The window may have changed since the last look. Then nothing is pressed.
-  static void SameWindow() { if (Front() != target) throw new Exception("window changed"); }
+  // A menu or a hint of the same program, or Pixpaw itself, may be in front.
+  static void SameWindow() {
+    if (!Real(target) || IsIconic(target)) throw new Exception("window changed");
+    IntPtr f = GetForegroundWindow(); if (f == target || f == IntPtr.Zero) return;
+    uint p = Pid(f); if (p == owner || p == Pid(target) || !Real(f)) return;
+    throw new Exception("window changed");
+  }
   // Real key presses and clicks go to the window in front, so it has to be the right one.
   static void Activate() {
     if (GetForegroundWindow() == target) return;

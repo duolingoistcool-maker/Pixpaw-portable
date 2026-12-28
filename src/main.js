@@ -160,7 +160,6 @@ function openDesk() {
   desk = new BrowserWindow({ ...DESK, ...at, transparent: true, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, alwaysOnTop: true, skipTaskbar: true, hasShadow: false, show: false, title: 'Pixpaw', icon: ICON, webPreferences: { ...webPreferences(), backgroundThrottling: false } });
   desk.setAlwaysOnTop(true, 'floating');
   if (MAC) desk.setVisibleOnAllWorkspaces(true, { skipTransformProcessType: true });
-  desk.setContentProtection(true); // it does not have to see itself
   desk.setIgnoreMouseEvents(true, { forward: true });
   desk.loadFile(path.join(__dirname, 'ui/desk.html'));
   desk.once('ready-to-show', () => desk && desk.showInactive());
@@ -195,7 +194,7 @@ function saveDesk() { const { x, y } = desk.getBounds(); store.set({ deskAt: { x
 let task = null; const hands = new Hands();
 function openGuide(display) {
   guide = new BrowserWindow({ ...display.bounds, transparent: true, frame: false, resizable: false, focusable: false, alwaysOnTop: true, skipTaskbar: true, hasShadow: false, show: false, title: 'Pixpaw', webPreferences: { ...webPreferences(), backgroundThrottling: false } });
-  guide.setAlwaysOnTop(true, 'screen-saver'); guide.setIgnoreMouseEvents(true); guide.setContentProtection(true);
+  guide.setAlwaysOnTop(true, 'screen-saver'); guide.setIgnoreMouseEvents(true);
   guide.setBounds(display.bounds);
   guide.loadFile(path.join(__dirname, 'ui/guide.html'), { query: { text: t('watching', { name: store.data.name }) } });
   guide.once('ready-to-show', () => guide && guide.showInactive());
@@ -219,7 +218,11 @@ async function taskModel() {
 // The place of something in a picture of the screen, for programs without names.
 async function findInPicture(words, display) {
   const model = await taskModel(); if (!model || !(await ollama.canSee(model))) return null;
-  const image = await Eyes.picture(task, display); const small = shrink(image, 1280);
+  // Pixpaw itself should not be in the picture. Otherwise it can be filmed like any program.
+  const mine = [desk, guide].filter(Boolean); let image;
+  mine.forEach((w) => w.setContentProtection(true));
+  try { await new Promise((r) => setTimeout(r, 120)); image = await Eyes.picture(task, display); } finally { mine.forEach((w) => { if (!w.isDestroyed()) w.setContentProtection(false); }); }
+  const small = shrink(image, 1280);
   const got = await ollama.decide(model, [{ role: 'user', content: `This is a picture of a computer screen. Find: "${words}". Answer with JSON: "found", and "x" and "y" of its middle, from 0 (left, top) to 1000 (right, bottom). If it is not in the picture, "found" is false.` }], { type: 'object', properties: { found: { type: 'boolean' }, x: { type: 'integer' }, y: { type: 'integer' } }, required: ['found', 'x', 'y'] }, task.reply.job.signal, [small]);
   if (!got.found || got.x < 0 || got.y < 0 || got.x > 1000 || got.y > 1000) return null;
   const at = screen.dipToScreenPoint({ x: Math.round(display.bounds.x + display.bounds.width * got.x / 1000), y: Math.round(display.bounds.y + display.bounds.height * got.y / 1000) });
@@ -263,7 +266,7 @@ async function onScreen(cmd, reply) {
       case 'click': await agent.click(cmd.value); return undefined;
       case 'typeText': await agent.type(cmd.value, cmd.where); return undefined;
       case 'scrollPage': await agent.scroll(cmd.by); return undefined;
-      case 'ytPlay': if (!(await agent.playVideo(cmd.value))) { cmd.failed = true; return say('noVideoOpen'); } return '';
+      case 'ytPlay': { const ok = await agent.playVideo(cmd.value); if (ok !== true) cmd.failed = true; return ok ? undefined : say('noVideoOpen'); }
       case 'ytUpload': await uploadVideo(agent); return say('upDone');
       default: { const said = await agent.solve(cmd.value); return said || say('gotIt'); }
     }

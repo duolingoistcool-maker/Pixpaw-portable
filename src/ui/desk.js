@@ -26,7 +26,7 @@ const reading = () => Math.max(4, ($('text').textContent.length + $('lines').tex
 function info(text, bad) { $('lines').append(el('p', { class: bad ? 'bad' : '' }, icon(bad ? 'bad' : 'info'), el('span', {}, text))); while ($('lines').childElementCount > 5) $('lines').firstChild.remove(); bubble(answer); }
 function setBar(open) { $('bar').hidden = !open; if (open) { pet.signal('desk-focus'); $('input').focus(); } busy(); }
 
-function hush() { chatId++; sounds = []; ended = true; player.stop(); answer = ''; clear(); showCard(null); setMode('idle'); }
+function hush() { chatId++; dots = 0; sounds = []; ended = true; player.stop(); answer = ''; clear(); showCard(null); setMode('idle'); }
 function ask(text) {
   const byHand = handOn && cfg.hands; hush();
   handOn = false; setMode('think'); ended = false; bubble('…'); pet.call('chat', chatId, text, byHand);
@@ -45,7 +45,7 @@ async function playSounds() {
 }
 function finished() { setMode('idle'); if (!$('bubble').hidden) bubble(answer.trim(), reading()); }
 pet.on('adopt', (id) => { hush(); chatId = id; ended = false; setMode('think'); });
-pet.on('thinking', (on) => { dots = on ? 1 : 0; if (mode !== 'talk') setMode('think'); });
+pet.on('thinking', (on) => { if (ended) return; dots = on ? 1 : 0; if (mode !== 'talk') setMode('think'); });
 pet.on('reply', (msg) => {
   if (typeof msg.id === 'string') { if (!own || own.id !== msg.id) { hush(); own = { id: msg.id, chat: chatId }; ended = false; } msg.id = own.chat; }
   if (msg.id !== chatId) return;
