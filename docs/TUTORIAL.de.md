@@ -4,13 +4,13 @@
 
 ## 1. Starten
 
-Mach einen Doppelklick auf `Pixpaw-Portable-….exe`. Warnt Windows, klick auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Der erste Start dauert ein paar Sekunden.
+Mach einen Doppelklick auf `Pixpaw-Setup-….exe` und folge den Schritten, oder starte `Pixpaw-Portable-….exe` ohne Installation. Warnt Windows, klick auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Der erste Start dauert ein paar Sekunden.
 
 <img src="welcome.png" width="640" alt="Willkommensseite mit den Tieren">
 
 Lies, was dein Tier kann und darf, setz beide Häkchen und stimme zu. Lehnst du ab, beendet sich Pixpaw und lädt nichts herunter.
 
-**Auf dem Mac:** Öffne die DMG und zieh Pixpaw in „Programme“. Öffne es einmal, schließ die Warnung und klick dann unter **Systemeinstellungen > Datenschutz & Sicherheit** auf **Dennoch öffnen**. macOS fragt außerdem, bevor Pixpaw das Mikrofon benutzen, den Bildschirm sehen oder andere Apps wie Musik steuern darf. Erlaube, was du nutzen willst. Zum Sprechen drückst du `Control+Umschalt+Leertaste`. Helligkeit und Zwischenablageverlauf gibt es nur unter Windows.
+**Auf dem Mac:** Öffne die DMG und zieh Pixpaw in „Programme“. Öffne es einmal, schließ die Warnung und klick dann unter **Systemeinstellungen > Datenschutz & Sicherheit** auf **Dennoch öffnen**. macOS fragt außerdem, bevor Pixpaw das Mikrofon benutzen oder andere Apps wie Musik steuern darf. Erlaube, was du nutzen willst. Zum Sprechen drückst du `Control+Umschalt+Leertaste`. Helligkeit und Zwischenablageverlauf gibt es nur unter Windows.
 
 ## 2. Tier aussuchen
 
@@ -27,49 +27,63 @@ Such Tierart und Namen aus, danach Fell, Muster und Farben.
 - **Mikrofon:** Wähl das richtige aus und schau beim Sprechen auf den Pegel. **Testen** braucht die Spracherkennung und erscheint deshalb erst nach der ersten Einrichtung.
 - **Gehirn:** Pixpaw schlägt das schnellste Modell vor. Passt ein schlaueres auf deine Karte, steht es darunter. Es gibt deutlich bessere Antworten.
 
-Klick auf **Aufwecken**. Die Downloads dauern ein paar Minuten.
+Klick auf **Einrichten**. Die Downloads dauern ein paar Minuten.
 
-## 5. Zusammen leben
+## 5. Das Fenster
 
 | Du willst | So geht’s |
 |---|---|
-| schreiben | Tier anklicken |
-| sprechen | `Strg+Umschalt+Leertaste` oder der Mikrofonknopf |
-| unterbrechen | `Esc` oder einfach das Nächste fragen |
-| es verschieben | ziehen |
-| die Größe ändern | Mausrad über dem Tier oder Plus und Minus |
-| ein Bild zeigen | auf das Tier ziehen oder `Strg+V` im Textfeld |
-| Einstellungen, stumm, beenden | Rechtsklick auf das Tier |
+| schreiben | ins Textfeld tippen, `Umschalt+Enter` für eine neue Zeile |
+| sprechen | `Strg+Umschalt+Leertaste` oder der Mikrofon-Knopf |
+| unterbrechen | `Esc` oder der Stopp-Knopf |
+| die Stimme ein- oder ausschalten | der Lautsprecher-Knopf |
+| ein Bild zeigen | der Bild-Knopf, ins Fenster ziehen oder `Strg+V` |
+| einen alten Chat finden | er steht links. Das x löscht ihn. |
+| Notizen, Erinnerungen und Gemerktes sehen | links auf **Notizen** |
 
-## 6. Befehle
+Schließt du das Fenster, ist Pixpaw komplett beendet. Sollen Erinnerungen trotzdem ankommen, schalte **Einstellungen > Allgemein > Weiterlaufen, wenn ich das Fenster schließe** ein.
 
-Sag **„Was kannst du?“** für die ganze Liste. Ein paar Beispiele:
+## 6. Persönlichkeit und Gehirn
 
-- **Programme:** „Öffne Steam“, „Schließe Discord“, „Wechsle zu Chrome“
+Unter **Einstellungen > Persönlichkeit** bestimmst du, wie sich dein Tier benimmt:
+
+- **Benehmen:** Trag Wünsche ein wie „Antworte kurz“ oder „Nenn mich Ben“. Im Chat geht auch „Ab jetzt …“.
+- **Charakter:** Wähl bis zu drei Eigenschaften, zum Beispiel frech, ruhig oder sarkastisch.
+- **Lieblingsdinge:** Musik, Essen, Farbe und Hobby.
+- **Gefühle spielen:** „Tu so, als ob du sauer bist“ (oder traurig, verliebt, müde, ängstlich, schüchtern, stolz …). „Sei wieder normal“ beendet es.
+
+Unter **Einstellungen > Gehirn** wählst du das Modell, wie lang und wie kreativ die Antworten sind und wie viel vom Chat es sich merkt. Ein größeres Modell spielt seinen Charakter viel besser.
+
+## 7. Befehle
+
+Klick auf **Was ich kann** für die ganze Liste. Alltagssprache reicht: „Öffne für mich roblox.com“. Ein paar Beispiele:
+
+- **Programme und Web:** „Öffne Steam“, „Schließe Discord“, „Geh auf wikipedia.org“
 - **Mehreres auf einmal:** „Öffne Discord, dann den Ordner Downloads und spiel Lofi“
 - **Musik und Ton:** „Spiel Lofi“, „Nächstes Lied“, „Lautstärke auf 30“
-- **Erinnern:** „Timer auf 10 Minuten“, „Weck mich um 7:30“, „Notiere Milch kaufen“
-- **Kopierter Text:** „Fass die Zwischenablage zusammen“, „Korrigiere den kopierten Text“
-- **Gedächtnis:** „Merk dir, dass ich Ben heiße“, „Was weißt du über mich?“, „Vergiss alles über mich“
-- **Wiederholen:** „Nochmal“ wiederholt den Auftrag, „Was hast du gesagt?“ die Antwort
+- **Erinnerungen:** „Timer auf 10 Minuten“, „Weck mich um 7:30“, „Notiere Milch kaufen“
+- **Kopierter Text:** „Fass die Zwischenablage zusammen“, „Übersetze die Zwischenablage auf Englisch“
+- **Gedächtnis:** „Merk dir, dass ich Ben heiße“, „Vergiss alles über mich“
+- **Wiederholen:** „Nochmal“ wiederholt den Befehl, „Was hast du gesagt?“ die Antwort
 
-**Die Karte unter dem Tier** zeigt, was gleich passiert. *Erlauben* gilt einmal. Mit *Immer erlauben* fragt es bei harmlosen Dingen nicht mehr. Herunterfahren, Neustart, Standby, Papierkorb leeren und große Downloads fragen immer. Persönliche Daten auch, außer du schaltest den Schutz unter **Einstellungen > Befehle** aus.
+**Die Karte** zeigt, was gleich passiert. *Erlauben* macht es einmal. *Immer erlauben* fragt bei Harmlosem nicht mehr. Herunterfahren, Neustart, Standby, Papierkorb leeren und große Downloads fragen immer. Persönliches auch, solange du den Schutz unter **Einstellungen > Allgemein** nicht ausschaltest. Danach zeigt eine Zeile wie „Chrome geöffnet“, was gemacht wurde.
 
-## 7. Wenn etwas nicht klappt
+Pixpaw kann deinen Bildschirm nicht sehen und keine Screenshots machen.
+
+## 8. Wenn etwas nicht klappt
 
 | Problem | Versuch das |
 |---|---|
-| Es hört mich nicht | Die Mikrofonseite öffnet sich von selbst. Wähl ein anderes Mikrofon und prüf, ob sich der Pegel bewegt. |
+| Es hört mich nicht | Die Mikrofon-Seite öffnet sich von selbst. Nimm ein anderes Mikrofon und schau, ob sich der Pegel bewegt. |
 | Es versteht falsche Wörter | Stell unter **Mikrofon** „Du sprichst“ auf nur Deutsch oder nur Englisch. |
-| „Mein Gehirn schläft“ | Starte Ollama über das Startmenü oder starte Pixpaw neu. |
-| Es antwortet langsam | Wähl unter **Gehirn** das **Schnellste**. |
-| Die Antworten sind schwach | Wähl unter **Gehirn** das **Schlauste**. |
-| Es ist beleidigt | Entschuldige dich. Zweimal, wenn du richtig gemein warst. |
+| „Das Gehirn antwortet nicht“ | Starte Ollama aus dem Startmenü oder starte Pixpaw neu. |
+| Es antwortet langsam | Nimm unter **Gehirn** „Schnellstes“. |
+| Die Antworten sind schlecht oder komisch | Nimm unter **Gehirn** „Schlaustes“. Sehr kleine Modelle liegen oft daneben. |
 | Es findet ein Programm nicht | Nimm den Namen aus dem Startmenü. |
-| Der Virenscanner meckert | Schalte ihn nicht aus. Vergleich die Datei mit `SHA256SUMS.txt` im Release und eröffne ein Issue mit der genauen Meldung. |
+| Mein Virenscanner meckert | Schalte ihn nicht aus. Vergleich die Datei mit `SHA256SUMS.txt` im Release und melde die genaue Meldung als Issue. |
 
-## 8. Entfernen
+## 9. Entfernen
 
-Rechtsklick auf das Tier, **Pixpaw löschen …** wählen und bestätigen. Das löscht App, Stimmen, Notizen und Modelle. Ob Ollama auch wegkommt, entscheidest du.
+Öffne **Einstellungen > Löschen** und bestätige. Das löscht App, Stimmen, Chats, Notizen und Modelle. Ob Ollama auch wegkommt, entscheidest du.
 
 Startet Pixpaw nicht mehr, nimm **Uninstall Pixpaw**. Es liegt unter Windows im Ordner `%APPDATA%\Pixpaw`, auf dem Mac in `~/Library/Application Support/Pixpaw` und in der DMG.

@@ -11,7 +11,7 @@ function setLang(lang) {
   document.documentElement.lang = lang;
   $('lang').textContent = lang === 'de' ? 'English' : 'Deutsch';
 }
-setLang(query.get('lang') || ((navigator.language || '').startsWith('de') ? 'de' : 'en'));
+setLang(query.get('lang') || 'en');
 $('lang').onclick = () => {
   setLang(document.documentElement.lang === 'de' ? 'en' : 'de');
   if (inApp) pet.call('save', { ui: document.documentElement.lang });

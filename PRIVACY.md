@@ -10,12 +10,12 @@ Pixpaw is a private, free open source project by [duolingoistcool-maker on GitHu
 
 ### What is saved on your PC
 
-- Settings: name and looks of the pet, voice, microphone, position and that you accepted this page
+- Settings: name, looks and character of the pet, voice, microphone, window size and that you accepted this page
 - Notes, timers and everything you ask it to remember. This is stored unencrypted in a folder of your user account.
-- Screenshots you ask for, in the Pictures folder
+- Your chats, also unencrypted. You can delete one or all of them, and turn saving off in the settings.
 - downloaded voices and language models
 
-Conversations and pictures you show are only kept in memory and are gone when you quit. Sound recordings are turned into text at once and not kept.
+Pictures you show are only kept in memory and are gone when you quit. Passwords, account numbers and keys that are recognised are not saved in the chat as long as the protection is on. Sound recordings are turned into text at once and not kept.
 
 ### When Pixpaw goes online
 
@@ -23,7 +23,7 @@ As with any website you visit, the provider sees your IP address. Its own rules 
 
 | Provider | What for |
 |---|---|
-| GitHub | programs for speaking and for speech recognition |
+| GitHub | programs for speaking and for speech recognition, and the newest version number when you check for updates |
 | Hugging Face | voice list, samples, voices, speech recognition model |
 | Ollama | Ollama itself and the language models |
 | Microsoft | Visual C++ runtime, if it is missing on Windows |
@@ -37,7 +37,7 @@ Pixpaw recognises things like e-mail addresses, phone, card and account numbers,
 
 ### Deleting
 
-“Forget everything about me” deletes what your pet remembers. To delete everything, choose “Remove” in the settings. If Pixpaw does not start any more, use “Uninstall Pixpaw” in the folder `%APPDATA%\Pixpaw` (Windows) or `~/Library/Application Support/Pixpaw` (Mac). If you want, Ollama and all its models are removed as well. As your data is not with us, we cannot see it, hand it out or delete it.
+“Forget everything about me” deletes what your pet remembers. You can delete chats, notes and reminders right in the app. To delete everything, choose “Remove” in the settings. If Pixpaw does not start any more, use “Uninstall Pixpaw” in the folder `%APPDATA%\Pixpaw` (Windows) or `~/Library/Application Support/Pixpaw` (Mac). If you want, Ollama and all its models are removed as well. As your data is not with us, we cannot see it, hand it out or delete it.
 
 # Datenschutzerklärung
 
@@ -49,12 +49,12 @@ Pixpaw ist ein privates, kostenloses Open-Source-Projekt von [duolingoistcool-ma
 
 ### Was auf deinem PC gespeichert wird
 
-- Einstellungen: Name und Aussehen des Tiers, Stimme, Mikrofon, Position und deine Zustimmung zu dieser Seite
+- Einstellungen: Name, Aussehen und Charakter des Tiers, Stimme, Mikrofon, Fenstergröße und deine Zustimmung zu dieser Seite
 - Notizen, Timer und alles, was es sich auf deinen Wunsch merken soll. Das liegt unverschlüsselt in einem Ordner deines Benutzerkontos.
-- Screenshots, die du anforderst, im Ordner „Bilder“
+- Deine Chats, ebenfalls unverschlüsselt. Du kannst sie einzeln oder alle löschen und das Speichern in den Einstellungen ausschalten.
 - heruntergeladene Stimmen und Sprachmodelle
 
-Gespräche und Bilder, die du zeigst, sind nur im Arbeitsspeicher und nach dem Beenden weg. Tonaufnahmen werden sofort in Text umgewandelt und nicht aufgehoben.
+Bilder, die du zeigst, sind nur im Arbeitsspeicher und nach dem Beenden weg. Erkannte Passwörter, Kontonummern und Schlüssel werden nicht im Chat gespeichert, solange der Schutz an ist. Tonaufnahmen werden sofort in Text umgewandelt und nicht aufgehoben.
 
 ### Wann Pixpaw ins Internet geht
 
@@ -62,7 +62,7 @@ Dabei sieht der jeweilige Anbieter wie bei jedem Webseitenbesuch deine IP-Adress
 
 | Anbieter | Wozu |
 |---|---|
-| GitHub | Programme für Sprachausgabe und Spracherkennung |
+| GitHub | Programme für Sprachausgabe und Spracherkennung, und die neueste Versionsnummer, wenn du nach Updates suchst |
 | Hugging Face | Stimmenliste, Hörproben, Stimmen, Spracherkennungsmodell |
 | Ollama | Ollama selbst und die Sprachmodelle |
 | Microsoft | Visual-C++-Laufzeit, falls sie unter Windows fehlt |
@@ -76,4 +76,4 @@ Pixpaw erkennt zum Beispiel E-Mail-Adressen, Telefon-, Karten- und Kontonummern,
 
 ### Löschen
 
-„Vergiss alles über mich“ löscht, was sich dein Tier gemerkt hat. Um alles zu löschen, wähle in den Einstellungen „Löschen“. Startet Pixpaw nicht mehr, nimm „Uninstall Pixpaw“ im Ordner `%APPDATA%\Pixpaw` (Windows) oder `~/Library/Application Support/Pixpaw` (Mac). Auf Wunsch wird auch Ollama mit allen Modellen entfernt. Weil deine Daten nicht bei uns liegen, können wir sie weder einsehen noch herausgeben oder löschen.
+„Vergiss alles über mich“ löscht, was sich dein Tier gemerkt hat. Chats, Notizen und Erinnerungen löschst du direkt in der App. Um alles zu löschen, wähle in den Einstellungen „Löschen“. Startet Pixpaw nicht mehr, nimm „Uninstall Pixpaw“ im Ordner `%APPDATA%\Pixpaw` (Windows) oder `~/Library/Application Support/Pixpaw` (Mac). Auf Wunsch wird auch Ollama mit allen Modellen entfernt. Weil deine Daten nicht bei uns liegen, können wir sie weder einsehen noch herausgeben oder löschen.

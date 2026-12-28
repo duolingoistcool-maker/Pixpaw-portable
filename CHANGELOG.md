@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0
+- Pixpaw is a real program now: one normal window with chats, notes, reminders, a menu, settings and an installer. Nothing floats over your desktop any more
+- No access to the screen: screenshots and "What do you see on my screen?" are gone for good
+- Closing the window ends Pixpaw. It never talks unasked, except for reminders
+- Starts in English. German is in the settings under General
+- A line in the chat shows what was done, for example "Opened Chrome"
+- Personality: wishes for its behaviour, traits, favourites. "Pretend to be angry" works
+- It remembers its own words, so it understands "me too"
+- Brain settings: length, creativity and how much it remembers
+- Understands everyday sentences such as "Could you open roblox.com for me?"
+- Small models no longer answer with stage directions such as "(I tilt my head)"
+- Fixed: after "Allow" sometimes nothing happened
+
 ## 0.6.0
 - Remove Pixpaw completely: in the settings, or with "Uninstall Pixpaw" in the Pixpaw folder and in the DMG
 

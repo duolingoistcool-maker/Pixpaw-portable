@@ -1,8 +1,8 @@
 {
   "name": "pixpaw",
   "productName": "Pixpaw",
-  "version": "0.6.0",
-  "description": "A tiny pixel pet that floats on your desktop and talks with you. 100% local.",
+  "version": "0.7.0",
+  "description": "A private assistant for your PC with a pixel pet. Brain, voice and hearing run on your own computer.",
   "main": "src/main.js",
   "license": "MIT",
   "author": "duolingoistcool-maker",
@@ -14,7 +14,6 @@
     "smoke": "node test/smoke.js",
     "site": "node build/make-site.js",
     "voices": "node test/voices.js",
-    "demo": "node build/make-demo.js",
     "dist:mac": "bash build/mac-speech.sh && node build/uninstaller.js && electron-builder --mac --publish never"
   },
   "devDependencies": {
@@ -42,8 +41,20 @@
       ]
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
       "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pixpaw",
+      "uninstallDisplayName": "Pixpaw",
+      "installerLanguages": [
+        "en_US"
+      ],
+      "language": "1033",
+      "license": "LICENSE",
+      "runAfterFinish": true,
       "artifactName": "Pixpaw-Setup-${version}.${ext}"
     },
     "portable": {
@@ -94,7 +105,8 @@
           "path": "vendor/mac/Uninstall Pixpaw.app"
         }
       ]
-    }
+    },
+    "copyright": "MIT licence"
   },
   "private": true,
   "homepage": "https://github.com/duolingoistcool-maker/pixpaw-portable#readme",

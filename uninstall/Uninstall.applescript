@@ -7,19 +7,19 @@ on run
 	if noteText contains "lang=en" then set isGerman to false
 	set isOurs to noteText contains "ollama=ours"
 	if isGerman then
-		set question1 to "Pixpaw vollständig löschen?" & return & return & "Gelöscht werden die App, Stimmen, Spracherkennung, Einstellungen, Notizen, alles Gemerkte, Screenshots von Pixpaw und die von Pixpaw geladenen KI-Modelle. Das lässt sich nicht rückgängig machen."
+		set question1 to "Pixpaw vollständig löschen?" & return & return & "Gelöscht werden die App, Stimmen, Spracherkennung, Einstellungen, Chats, Notizen, alles Gemerkte, alte Screenshots von Pixpaw und die von Pixpaw geladenen KI-Modelle. Das lässt sich nicht rückgängig machen."
 		set {cancelLabel, deleteLabel} to {"Abbrechen", "Löschen"}
 		set question2 to "Auch Ollama selbst und alle seine Modelle löschen?"
 		set {keepLabel, alsoLabel} to {"Ollama behalten", "Auch Ollama löschen"}
 		set {h1, h2} to {"Ollama wurde von Pixpaw installiert.", "Behalte es, wenn du Ollama auch für etwas anderes benutzt."}
-		set {doneText, failText} to {"Pixpaw ist vollständig gelöscht. Danke, dass dein Tier bei dir wohnen durfte!", "Pixpaw ist gelöscht. Das hier ließ sich nicht entfernen, zieh es bitte selbst in den Papierkorb:"}
+		set {doneText, failText} to {"Pixpaw ist vollständig gelöscht.", "Pixpaw ist gelöscht. Das hier ließ sich nicht entfernen, zieh es bitte selbst in den Papierkorb:"}
 	else
-		set question1 to "Remove Pixpaw completely?" & return & return & "This deletes the app, voices, speech recognition, settings, notes, everything it remembers, Pixpaw's screenshots and the AI models Pixpaw downloaded. This cannot be undone."
+		set question1 to "Remove Pixpaw completely?" & return & return & "This deletes the app, voices, speech recognition, settings, chats, notes, everything it remembers, old screenshots by Pixpaw and the AI models Pixpaw downloaded. This cannot be undone."
 		set {cancelLabel, deleteLabel} to {"Cancel", "Delete"}
 		set question2 to "Also remove Ollama itself and all its models?"
 		set {keepLabel, alsoLabel} to {"Keep Ollama", "Remove Ollama too"}
 		set {h1, h2} to {"Ollama was installed by Pixpaw.", "Keep it if you use Ollama for anything else."}
-		set {doneText, failText} to {"Pixpaw is completely removed. Thank you for giving your pet a home!", "Pixpaw is removed. These could not be deleted, please move them to the Trash yourself:"}
+		set {doneText, failText} to {"Pixpaw is completely removed.", "Pixpaw is removed. These could not be deleted, please move them to the Trash yourself:"}
 	end if
 	activate
 	if button returned of (display dialog question1 buttons {cancelLabel, deleteLabel} default button cancelLabel with title "Pixpaw" with icon caution) is cancelLabel then return

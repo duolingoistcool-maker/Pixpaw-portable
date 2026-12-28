@@ -22,6 +22,7 @@ const PRAISE = [
   re(`${B}${YOU} ${FILL}(?:${GOOD})(?:e[rs]?)?${W}`), re(`${B}du siehst ${FILL}(?:${GOOD}) aus`),
   re(`${B}(?:ich liebe dich|ich hab(?:e)? dich (?:so |sehr |total )*(?:lieb|gern)|ich mag dich(?! nicht)|i (?:really )?(?:love|like|adore) you|good (?:boy|girl|job|kitty|dog)|well done|gut gemacht|brave[rs]? (?:junge|mädchen|kater|katze|hund|hase|tier)|beste[rs]? (?:katze|kater|hund|hamster|hase|fuchs|pinguin|frosch|freund|haustier)|best (?:cat|dog|pet|bunny|fox|penguin|frog|hamster|friend)|<3|❤️?)`),
   re(`^(?:(?:oh |aww* |so |wie |how )*)(?:${GOOD})[.! ]*$`),
+  re(`^(?:ich dich auch|ich hab(?:e)? dich auch (?:sehr )?lieb|i love you too|love you too|love you|hab(?:e)? dich (?:auch )?(?:sehr )?lieb)[.! ]*$`),
 ];
 const THANKS = re(`^(?:vielen |ganz |oh )?(?:danke?(?: ?schön| dir| sehr)?|dankeschön|thanks?(?: you)?(?: so much| a lot| very much)?|thx|ty)${W}`);
 
@@ -37,48 +38,22 @@ function read(text) {
 // "You are great" is only a compliment, "you are great, open Discord" is more.
 const isAll = (text) => text.trim().split(/\s+/).length <= 9 && !text.includes('?');
 
-const MINUTE = 60000;
-// mood: 0 (heartbroken) to 100 (in love). Returns the new state and what happened.
-function react(now, { mood, sulkUntil, sorrys }, kind) {
-  const sulking = sulkUntil > now;
-  if (kind === 'insult') {
-    const next = Math.max(0, mood - 30);
-    // The worse it already feels, the longer it stays silent.
-    return { mood: next, sorrys: 0, sulkUntil: Math.max(sulkUntil, now) + (next > 35 ? 1 : next > 5 ? 3 : 5) * MINUTE, what: sulking ? 'worse' : 'hurt' };
-  }
-  if (sulking) {
-    if (kind === 'sorry' || kind === 'praise' || kind === 'stroke') {
-      const tries = sorrys + (kind === 'sorry' ? 1 : 0.5);
-      // One honest sorry is enough, unless it was really bad.
-      if (tries >= (mood <= 20 ? 2 : 1)) return { mood: 55, sorrys: 0, sulkUntil: 0, what: 'forgive' };
-      return { mood, sorrys: tries, sulkUntil, what: 'almost' };
-    }
-    return { mood, sorrys, sulkUntil, what: 'refuse' };
-  }
-  const gain = { praise: 15, thanks: 4, stroke: 3, sorry: 5 }[kind] || 0;
-  return { mood: Math.min(100, mood + gain), sorrys: 0, sulkUntil: 0, what: kind };
-}
+// mood: 0 to 100. It colours how the pet looks and talks, nothing more: it
+// never refuses to help. These lines are only used while the model is not
+// available; normally the model answers and knows what was said before.
+const EFFECT = { praise: 12, thanks: 4, stroke: 3, sorry: 8, insult: -12 };
+const react = (mood, kind) => Math.max(20, Math.min(100, mood + (EFFECT[kind] || 0)));
 
 const LINES = {
   de: {
-    hurt: ['Das war gemein. Ich rede jetzt nicht mehr mit dir.', 'Autsch. Das hat wehgetan. Lass mich in Ruhe.', 'So redest du mit mir? Dann bin ich jetzt still.'],
-    worse: ['Jetzt reicht es mir wirklich!', 'Noch gemeiner geht es wohl nicht.', 'Ich höre dir gar nicht mehr zu!'],
-    refuse: ['Hmpf.', 'Ich rede nicht mit dir.', 'Nein. Erst entschuldigen.', 'Ich bin noch sauer.'],
-    almost: ['Hmpf. Meinst du das ernst?', 'Hm. Ich überlege es mir.'],
-    forgive: ['Na gut. Wieder Freunde?', 'Okay, ich verzeihe dir.', 'Schon gut. Ich hab dich trotzdem lieb.'],
-    praise: ['Oh, danke! Du bist auch toll.', 'Das macht mich richtig glücklich!', 'Hihi, jetzt werde ich ganz rot.', 'Ich hab dich lieb!'],
-    thanks: ['Gern!', 'Immer wieder gern!', 'Für dich doch immer.'], sorry: ['Alles gut, ich bin dir nicht böse.'],
-    poke: ['Hey, nicht so viel piksen!', 'Hör auf, das kitzelt!'], dizzy: ['Uff, mir ist schwindelig.', 'Langsam, alles dreht sich!'],
+    insult: ['Das war nicht nett. Ich helfe dir trotzdem gern.', 'Schade. Sag mir, was ich besser machen kann.'],
+    praise: ['Danke, das freut mich!', 'Oh, danke! Was machen wir als Nächstes?'],
+    thanks: ['Gern!', 'Immer wieder gern!'], sorry: ['Alles gut!'],
   },
   en: {
-    hurt: ['That was mean. I am not talking to you anymore.', 'Ouch. That hurt. Leave me alone.', 'Is that how you talk to me? Then I will be quiet.'],
-    worse: ['Now I have really had enough!', 'You could not be any meaner.', 'I am not listening to you at all!'],
-    refuse: ['Hmph.', 'I am not talking to you.', 'No. Say sorry first.', 'I am still angry.'],
-    almost: ['Hmph. Do you mean it?', 'Hm. Let me think about it.'],
-    forgive: ['Fine. Friends again?', 'Okay, I forgive you.', 'It is alright. I still like you.'],
-    praise: ['Oh, thank you! You are great too.', 'That makes me really happy!', 'Hihi, now I am blushing.', 'I like you a lot!'],
-    thanks: ['Any time!', 'You are welcome!', 'Always, for you.'], sorry: ['It is fine, I am not angry with you.'],
-    poke: ['Hey, stop poking me!', 'Stop it, that tickles!'], dizzy: ['Ugh, I am dizzy.', 'Slow down, everything is spinning!'],
+    insult: ['That was not very nice. I am still happy to help.', 'Sorry to hear that. Tell me what I can do better.'],
+    praise: ['Thank you, that makes me happy!', 'Oh, thanks! What shall we do next?'],
+    thanks: ['Any time!', 'You are welcome!'], sorry: ['It is all good!'],
   },
 };
 let last = '';

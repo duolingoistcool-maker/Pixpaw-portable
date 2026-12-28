@@ -55,7 +55,6 @@ const DO = {
   sleep: () => run('/usr/bin/pmset', ['sleepnow']),
   lock: () => run('/usr/bin/pmset', ['displaysleepnow']),
   trash: () => osa('tell application "Finder" to if (count of items in trash) > 0 then empty trash'),
-  snip: () => run('/usr/sbin/screencapture', ['-ic']).catch(() => ''),
   shutdown: () => osa('tell application "System Events" to shut down'),
   restart: () => osa('tell application "System Events" to restart'),
   battery: async () => (/(\d+)%/.exec(await run('/usr/bin/pmset', ['-g', 'batt'])) || [])[1] || '',

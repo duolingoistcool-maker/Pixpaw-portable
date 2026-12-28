@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const DEFAULTS = { ready: false, name: '', species: 'cat', coat: 0, color: null, voice: null, pitch: 1.1, volume: 0.9, muted: false, pattern: 'natural', patternColor: null, micId: null, micLabel: null, facts: [], reminders: [], follow: true, trust: false, guard: true, accepted: null, pulled: [], ollamaOurs: false, acceptedAt: null, hearLang: 'both', mood: 60, sulkUntil: 0, sorrys: 0, seen: 0, model: null, speed: 0, mic: true, scale: 5, position: null, autostart: false, ui: null };
+const DEFAULTS = { ready: false, name: '', species: 'cat', coat: 0, color: null, voice: null, pitch: 1.1, volume: 0.9, muted: false, pattern: 'natural', patternColor: null, traits: [], favourites: {}, rules: [], answers: 'normal', creative: 0.7, memory: 24, version: 0, oldVoice: null, keepChats: true, background: false, talkKey: true, window: null, micId: null, micLabel: null, facts: [], reminders: [], follow: false, trust: false, guard: true, accepted: null, pulled: [], ollamaOurs: false, acceptedAt: null, hearLang: 'both', mood: 60, model: null, speed: 0, mic: true, autostart: false, ui: 'en' };
 
 class Store {
   constructor(file) {
@@ -20,4 +20,13 @@ class Store {
   }
 }
 
-module.exports = { Store, DEFAULTS };
+// Version 0.7 turned the pet on the desktop into a program with a window. It
+// starts in English for everybody; German is one click away in the settings.
+function upgrade(store) {
+  if (store.data.version >= 7) return;
+  const { voice } = store.data;
+  const other = voice && !voice.startsWith('en') ? { voice: null, oldVoice: voice } : {};
+  store.set({ version: 7, ui: 'en', follow: false, ...other });
+}
+
+module.exports = { Store, upgrade, DEFAULTS };

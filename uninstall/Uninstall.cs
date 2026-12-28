@@ -21,6 +21,7 @@ static class Program {
   static readonly string Roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
   static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
   static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+  static readonly string Pictures = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Pixpaw");
   static readonly string Data = Path.Combine(Roaming, "Pixpaw");
   static readonly List<string> Left = new List<string>();
   static List<KeyValuePair<string, string>> info = new List<KeyValuePair<string, string>>();
@@ -53,7 +54,7 @@ static class Program {
     int wait = Array.IndexOf(args, "--wait"); int pid;
     if (wait >= 0 && wait + 1 < args.Length && int.TryParse(args[wait + 1], out pid)) { try { Process.GetProcessById(pid).WaitForExit(20000); } catch (ArgumentException) { } }
     Remove(ollama, pictures);
-    if (!quiet) MessageBox.Show(Left.Count == 0 ? Say("Pixpaw ist vollständig gelöscht. Danke, dass dein Tier bei dir wohnen durfte!", "Pixpaw is completely removed. Thank you for giving your pet a home!") : Say("Pixpaw ist gelöscht. Das hier ließ sich nicht entfernen, du kannst es selbst löschen:\n\n", "Pixpaw is removed. These could not be deleted, you can remove them yourself:\n\n") + string.Join("\n", Left), "Pixpaw", MessageBoxButtons.OK, Left.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+    if (!quiet) MessageBox.Show(Left.Count == 0 ? Say("Pixpaw ist vollständig gelöscht.", "Pixpaw is completely removed.") : Say("Pixpaw ist gelöscht. Das hier ließ sich nicht entfernen, du kannst es selbst löschen:\n\n", "Pixpaw is removed. These could not be deleted, you can remove them yourself:\n\n") + string.Join("\n", Left), "Pixpaw", MessageBoxButtons.OK, Left.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
     // Delete this copy as soon as it has ended.
     if (Path.GetFileName(me).StartsWith("Pixpaw-Uninstall-") && me.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase))
       Process.Start(new ProcessStartInfo("cmd.exe", "/d /c ping -n 3 127.0.0.1 >nul & del /q \"" + me + "\"") { CreateNoWindow = true, UseShellExecute = false });
@@ -64,10 +65,10 @@ static class Program {
     var f = new Form { Text = Say("Pixpaw löschen", "Remove Pixpaw"), ClientSize = new Size(500, 296), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, Font = new Font("Segoe UI", 10), BackColor = Color.White };
     bool ours = Get("ollama").FirstOrDefault() == "ours";
     var head = new Label { Text = Say("Pixpaw vollständig löschen?", "Remove Pixpaw completely?"), Font = new Font("Segoe UI", 15, FontStyle.Bold), Location = new Point(22, 18), AutoSize = true };
-    var text = new Label { Text = Say("Gelöscht werden die App, Stimmen, Spracherkennung, Einstellungen, Notizen, alles Gemerkte und die von Pixpaw geladenen KI-Modelle. Das lässt sich nicht rückgängig machen.", "This deletes the app, voices, speech recognition, settings, notes, everything it remembers and the AI models Pixpaw downloaded. This cannot be undone."), Location = new Point(24, 58), Size = new Size(452, 66) };
+    var text = new Label { Text = Say("Gelöscht werden die App, Stimmen, Spracherkennung, Einstellungen, Chats, Notizen, alles Gemerkte und die von Pixpaw geladenen KI-Modelle. Das lässt sich nicht rückgängig machen.", "This deletes the app, voices, speech recognition, settings, chats, notes, everything it remembers and the AI models Pixpaw downloaded. This cannot be undone."), Location = new Point(24, 58), Size = new Size(452, 66) };
     var a = new CheckBox { Text = Say("Auch Ollama selbst und alle seine Modelle löschen", "Also remove Ollama itself and all its models"), Checked = ours, Location = new Point(26, 132), Size = new Size(450, 24) };
     var hint = new Label { Text = ours ? Say("Ollama wurde von Pixpaw installiert.", "Ollama was installed by Pixpaw.") : Say("Nur ankreuzen, wenn du Ollama sonst nicht benutzt.", "Only tick this if you do not use Ollama for anything else."), ForeColor = Color.DimGray, Location = new Point(44, 156), Size = new Size(430, 22) };
-    var b = new CheckBox { Text = Say("Auch die Screenshots im Ordner „Bilder\\Pixpaw“ löschen", "Also delete the screenshots in Pictures\\Pixpaw"), Checked = true, Location = new Point(26, 186), Size = new Size(450, 24) };
+    var b = new CheckBox { Text = Say("Auch alte Screenshots im Ordner „Bilder\\Pixpaw“ löschen", "Also delete old screenshots in Pictures\\Pixpaw"), Checked = true, Location = new Point(26, 186), Size = new Size(450, 24), Visible = Directory.Exists(Pictures) };
     var ok = new Button { Text = Say("Alles löschen", "Delete everything"), DialogResult = DialogResult.OK, Location = new Point(338, 240), Size = new Size(138, 36), BackColor = Color.FromArgb(199, 58, 79), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
     var no = new Button { Text = Say("Abbrechen", "Cancel"), DialogResult = DialogResult.Cancel, Location = new Point(214, 240), Size = new Size(116, 36), FlatStyle = FlatStyle.Flat };
     f.Controls.AddRange(new Control[] { head, text, a, hint, b, no, ok }); f.CancelButton = no; f.ActiveControl = no;
@@ -84,6 +85,14 @@ static class Program {
     // The installed version has its own uninstaller, the portable one is a single file.
     string installed = Path.Combine(Local, "Programs", "pixpaw"); string un = Path.Combine(installed, "Uninstall Pixpaw.exe");
     if (File.Exists(un)) { Run(un, "/S _?=" + installed, 60000); DeleteDir(installed); }
+    // Or in a folder the user has chosen. Only its own uninstaller works there, nothing else is touched.
+    foreach (string p in Get("exe")) if (IsPixpawExe(p)) {
+      string home = Path.GetDirectoryName(p); string own = Path.Combine(home, "Uninstall Pixpaw.exe");
+      if (File.Exists(own) && File.Exists(Path.Combine(home, "resources", "app.asar"))) {
+        Run(own, "/S _?=" + home, 60000); DeleteFile(own);
+        try { if (!Directory.EnumerateFileSystemEntries(home).Any()) Directory.Delete(home); } catch (Exception) { }
+      }
+    }
     foreach (string p in Get("exe")) if (IsPixpawExe(p) && File.Exists(p)) DeleteFile(p);
     foreach (string d in Directory.GetDirectories(Local, "pixpaw*")) { string n = Path.GetFileName(d).ToLowerInvariant(); if (n == "pixpaw" || n == "pixpaw-updater") DeleteDir(d); }
 
@@ -94,7 +103,7 @@ static class Program {
       Kill("ollama app"); Kill("ollama");
       DeleteDir(dir); DeleteDir(Path.Combine(Local, "Ollama")); DeleteDir(Path.Combine(Home, ".ollama"));
     }
-    if (pictures) DeleteDir(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Pixpaw"));
+    if (pictures) DeleteDir(Pictures);
     DeleteDir(Data);
   }
 

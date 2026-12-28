@@ -80,8 +80,6 @@ const C = {
   folder: { group: 'files', ex: L('Öffne den Ordner Downloads', 'Open the downloads folder'), title: (c) => L(`Ordner öffnen: ${c.label}`, `Open folder: ${c.label}`) },
   find: { group: 'files', ex: L('Finde die Datei Rechnung', 'Find the file invoice'), title: (c) => L(`Dateien durchsuchen nach „${c.value}“`, `Search your files for “${c.value}”`) },
   newest: { group: 'files', ex: L('Zeig den neuesten Download', 'Show the newest download'), title: () => L('Neuesten Download zeigen', 'Show the newest download') },
-  screenshot: { group: 'files', ex: L('Mach einen Screenshot', 'Take a screenshot'), title: () => L('Screenshot in „Bilder“ speichern', 'Save a screenshot in Pictures') },
-  snip: { group: 'files', ex: L('Bildschirmausschnitt', 'Snip the screen'), title: () => L('Snipping Tool starten', 'Start the snipping tool') },
   emptyTrash: { group: 'files', ex: L('Leere den Papierkorb', 'Empty the recycle bin'), danger: true, title: () => L('Papierkorb endgültig leeren', 'Empty the recycle bin for good') },
 
   volume: { group: 'sound', ex: L('Lautstärke auf 30', 'Volume to 30'), title: (c) => L(`Lautstärke auf ${c.value} %`, `Set volume to ${c.value}%`) },
@@ -116,6 +114,7 @@ const C = {
   openNotes: { group: 'help', ex: L('Öffne meine Notizen', 'Open my notes'), title: () => L('Notizdatei öffnen', 'Open the notes file') },
   remember: { group: 'help', ex: L('Merk dir, dass ich Ben heiße', 'Remember that my name is Ben'), title: () => L('Dauerhaft merken', 'Remember for good') },
   memories: { group: 'help', ask: false, ex: L('Was weißt du über mich?', 'What do you know about me?'), title: () => L('Zeigen, was ich über dich weiß', 'Show what I know about you') },
+  behave: { group: 'help', ask: false, ex: L('Ab jetzt antworte immer mit einem Witz', 'From now on always end with a joke') },
   forgetMe: { group: 'help', ex: L('Vergiss alles über mich', 'Forget everything about me'), danger: true, title: () => L('Alles Gemerkte löschen', 'Delete everything I remember') },
 
   clipSum: { group: 'text', ex: L('Fass die Zwischenablage zusammen', 'Summarise my clipboard'), title: () => L('Kopierten Text lesen und zusammenfassen', 'Read the copied text and summarise it') },
@@ -124,7 +123,6 @@ const C = {
   clipTranslate: { group: 'text', ex: L('Übersetze die Zwischenablage auf Englisch', 'Translate my clipboard to German'), title: (c) => L(`Kopierten Text übersetzen (${c.value}) und ersetzen`, `Translate the copied text (${c.value}) and replace it`) },
   clipRead: { group: 'text', ex: L('Lies die Zwischenablage vor', 'Read my clipboard aloud'), title: () => L('Kopierten Text vorlesen', 'Read the copied text aloud') },
 
-  lookScreen: { group: 'pictures', ex: L('Was siehst du auf meinem Bildschirm?', 'What do you see on my screen?'), title: () => L('Deinen Bildschirm ansehen (bleibt auf dem PC)', 'Look at your screen (stays on your PC)') },
   lookClip: { group: 'pictures', ex: L('Was ist auf dem kopierten Bild?', 'What is in the copied picture?'), title: () => L('Das kopierte Bild ansehen', 'Look at the copied picture') },
   getVision: { group: null, danger: true, title: (c) => L(`Bilder-Gehirn laden: ${c.value} (${String(c.sizeGB).replace('.', ',')} GB)`, `Download the picture brain: ${c.value} (${c.sizeGB} GB)`) },
 
@@ -137,15 +135,17 @@ const C = {
   power: { group: 'ask', ask: false, ex: L('Wie voll ist der Akku?', 'How full is the battery?') },
   uptime: { group: 'ask', ask: false, ex: L('Wie lange läuft der PC schon?', 'How long has the PC been on?') },
   ip: { group: 'ask', ask: false, ex: L('Was ist meine IP?', 'What is my IP?'), title: () => L('Deine IP-Adresse anzeigen', 'Show your IP address') },
+  digitSum: { group: 'ask', ask: false, ex: L('Was ist die Quersumme von 4711?', 'What is the digit sum of 4711?') },
   coin: { group: 'ask', ask: false, ex: L('Wirf eine Münze', 'Flip a coin') },
   dice: { group: 'ask', ask: false, ex: L('Würfle', 'Roll a dice') },
+
   help: { group: 'ask', ask: false, ex: L('Was kannst du?', 'What can you do?') },
+
+  // Pixpaw has no access to the screen. It says so instead of making something up.
+  noScreen: { group: null, ask: false },
 
   petKind: { group: 'pet', ask: false, ex: L('Werde ein Fuchs', 'Become a fox') },
   petPattern: { group: 'pet', ask: false, ex: L('Werde gestreift', 'Become striped') },
-  bigger: { group: 'pet', ask: false, ex: L('Werde größer', 'Get bigger') },
-  smaller: { group: 'pet', ask: false, ex: L('Werde kleiner', 'Get smaller') },
-  corner: { group: 'pet', ask: false, ex: L('Geh nach links unten', 'Go to the bottom left') },
   trick: { group: 'pet', ask: false, ex: L('Tanz!', 'Dance!') },
   nap: { group: 'pet', ask: false, ex: L('Schlaf ein bisschen', 'Take a nap') },
 };
@@ -159,21 +159,35 @@ function span(sec, lang) {
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const PC = '(?:den |der |dem |meinen |mein |das |the |my )?(?:pc|mac|macbook|computer|rechner|laptop|system|windows)';
 const CLIP = '(?:(?:die |meine |my |the )?(?:zwischenablage|clipboard)|(?:den |das |the )?(?:kopierten?|copied) (?:text|kram)|(?:das |was ich )?(?:kopierte|kopiert habe))';
-const OPEN = '(?:öffne|oeffne|starte?|zeige?|mach|geh (?:auf|zu)|open(?: up)?|launch|start|show(?: me)?|run|go to)';
+const OPEN = '(?:öffne|oeffne|starte?|zeige?|mach|geh (?:auf|zu)|open(?: up)?|launch|start|show(?: me)?|run|go to|visit|besuche?)';
 const lookup = (table, text) => Object.keys(table).find((k) => new RegExp(`^(?:${Array.isArray(table[k]) ? table[k][1] : table[k]})$`, 'iu').test(text));
 
+// Words that people put in between: "öffne für mich mal eben roblox.com".
+const FILLER = '(?:mir|mich|uns|bitte|mal|eben|kurz|schnell|doch|einfach|gerade|jetzt|please|just|quickly|für (?:mich|uns)|for (?:me|us))';
+const fillers = new RegExp(`^(\\p{L}+(?:'s)?)(?: ${FILLER})+(?= \\S)`, 'iu');
 function clean(text, name) {
-  let s = text.trim().replace(/\s+/g, ' ').replace(/[.!?…]+$/u, '').replace(/^["„“”']|["“”']$/gu, '');
-  const lead = new RegExp(`^(?:(?:hey|hi|hallo|ok|okay|${name ? esc(name) : 'pixpaw'})[,!.]? |(?:bitte|please|jetzt|now)[, ]+|(?:kannst|könntest|würdest|magst) du (?:mir )?(?:bitte |mal )*|(?:can|could|would|will) you (?:please )?|ich (?:möchte|will),? dass du |i want you to )`, 'iu');
-  for (let i = 0; i < 5 && lead.test(s); i++) s = s.replace(lead, '');
-  return s.replace(/^(\p{L}+), /u, '$1 ').replace(/[, ]+(?:bitte|please|danke|thanks|für mich|for me)$/iu, '').replace(/^(\p{L}+) (?:mir )?(?:bitte |mal )+/iu, '$1 ').trim();
+  let s = text.trim().replace(/\s+/g, ' ').replace(/[.!?…]+$/u, '').replace(/^["„“”']|["“”']$/gu, '').replace(/’/g, "'");
+  const lead = new RegExp(`^(?:(?:hey|hi|hallo|ok|okay|also|${name ? esc(name) : 'pixpaw'})[,!.]? |(?:bitte|please|jetzt|now)[, ]+|(?:kannst|könntest|würdest|magst) du (?:${FILLER} )*|(?:can|could|would|will) you (?:${FILLER} )*|ich (?:möchte|will),? dass du |i want you to |(?:ich (?:will|möchte|würde gern(?:e)?)|i(?: want|'d like| would like| wanna)(?: to)?) (?=.*(?:öffnen|starten|aufmachen)$|(?:open|start|launch|visit|go to) )|let'?s |lass uns )`, 'iu');
+  for (let i = 0; i < 6 && lead.test(s); i++) s = s.replace(lead, '');
+  s = s.replace(/^(\p{L}+), /u, '$1 ');
+  for (let i = 0; i < 3; i++) s = s.replace(/[, ]+(?:bitte|please|danke|thanks|für mich|for me|mal)$/iu, '');
+  // "Übersetze mir ..." and "erinnere mich ..." need their small words, so only for some verbs.
+  if (/^(?:öffne|oeffne|starte?|mach|zeige?|spiele?|stelle?|schalte?|schließe?|beende?|such|suche|finde?|geh|gehe|open|start|launch|show|play|close|turn|set|find|search)\b/iu.test(s) || /^(?:öffne)/iu.test(s)) s = s.replace(fillers, '$1');
+  s = s.replace(/^(?:für mich|mir|for me) (?=.*(?:öffnen|starten|aufmachen|schließen)$)/iu, '');
+  return s.replace(/^(\p{L}+) (?:mir )?(?:bitte |mal )+/iu, '$1 ').trim();
 }
 
 const simple = (list) => new RegExp(`^(?:${list})$`, 'iu');
 const SEE = '(?:was (?:siehst du|ist|steht|passiert|läuft)|siehst du|sieh|schau(?:e)?|guck(?:e)?|beschreib(?:e)?|erklär(?:e)?|lies|hilf mir|what(?:\'s| is| do you see| does it say)|do you see|can you see|look|describe|explain|read|help me|tell me what)';
 const RULES = [
   ['lookClip', new RegExp(`^${SEE}.{0,40}(?:kopierte[nms]? (?:bild|foto|screenshot)|(?:bild|foto) in (?:der|meiner) zwischenablage|copied (?:picture|image|photo|screenshot)|(?:picture|image) (?:in|on) (?:my|the) clipboard).*$`, 'iu'), (m) => ({ value: m[0] })],
-  ['lookScreen', new RegExp(`^${SEE}.{0,60}(?:bildschirm|monitor|screen|display).*$`, 'iu'), (m) => ({ value: m[0] })],
+  ['behave', /^(?:ab (?:jetzt|sofort|heute)|von (?:jetzt|nun) an|from now on|in future|in zukunft),? (.{3,200})$/iu, (m) => ({ value: m[1] })],
+  ['noScreen', new RegExp(`^(?:${SEE}.{0,60}(?:bildschirm|monitor|screen|display).*|(?:mach(?:e)? |erstelle |nimm |take |make )?(?:einen? |a |ein )?(?:screenshot|bildschirmfoto|bildschirmausschnitt)(?: machen| auf)?|(?:(?:open|öffne|starte?) )?(?:the |das )?snipping ?tool|snip(?: the screen)?)$`, 'iu')],
+  ['digitSum', /^(?:(?:und |and )?(?:was (?:ist|wäre)|wie (?:ist|lautet)|what(?:'s| is)|berechne|calculate|rechne)(?: mir)? )?(?:die |the )?(?:quersumme|digit sum|sum of (?:the |all )?digits)(?: aus)?(?: (?:von|vom|der|meiner|of|from))?(?: (.+?))?$/iu, (m) => {
+    const of = m[1] || '';
+    if (/(?<![\p{L}])ip(?![\p{L}])/iu.test(m[0])) return { sum: true, id: 'ip' };
+    return /\d/.test(of) ? { value: of.replace(/\D+/g, '').slice(0, 200) } : /^(?:davon|dieser zahl|der zahl|it|that|this|ihr|ihm|)$/iu.test(of) ? { value: '' } : null;
+  }],
   ['help', simple('hilfe|help|was kannst du(?: alles)?|what can you do|(?:zeige? |show )?(?:deine |your |alle |all )?(?:befehle|commands)')],
   ['clock', simple('wie ?viel uhr(?: ist es| haben wir)?(?: jetzt)?|wie spät(?: ist es| haben wir es)?(?: jetzt)?|uhrzeit|(?:sag mir )?die uhrzeit|what time is it(?: now)?|what(?:\'s| is) the time|time')],
   ['date', simple('(?:welcher|welchen|was für ein(?:en)?) (?:tag|datum)(?: ist| haben wir)?(?: es)?(?: heute)?|welches datum(?: ist| haben wir)?(?: heute)?|datum|der wievielte ist heute|what(?:\'s| is) (?:the date|today\'?s date)(?: today)?|what day is (?:it|today)(?: today)?|date')],
@@ -190,8 +204,6 @@ const RULES = [
   ['clipHistory', simple(`(?:${OPEN} )?(?:den |the |my )?(?:zwischenablage-?verlauf|zwischenablageverlauf|clipboard history)`)],
   ['emoji', simple(`(?:${OPEN} )?(?:die |das |the )?emojis?(?:[- ]?(?:fenster|panel|picker))?`)],
   ['emptyTrash', simple('(?:leere? )?(?:den |the )?papierkorb(?: ?(?:leeren|leer))|leere? den papierkorb|mach den papierkorb leer|empty (?:the |my )?(?:recycle bin|trash)')],
-  ['snip', simple(`(?:${OPEN} )?(?:das |the |einen )?(?:snipping ?tool|bildschirmausschnitt)|snip(?: the screen)?`)],
-  ['screenshot', simple('(?:mach(?:e)? |erstelle |take |make )?(?:einen? |a )?(?:screenshot|bildschirmfoto)(?: machen)?')],
   ['taskmgr', simple(`(?:${OPEN} )?(?:den |the )?task[- ]?manager`)],
   ['newest', simple(`(?:${OPEN} )?(?:mir )?(?:den |meinen |the |my )?(?:neueste[rn]?|letzte[rn]?|newest|latest|last) (?:download|datei|file)`)],
 
@@ -240,9 +252,6 @@ const RULES = [
 
   ['petPattern', new RegExp(`^(?:werde|sei|mach dich|become|be|turn) (${Object.values(PATTERNS).join('|')})$`, 'iu'), (m) => ({ value: lookup(PATTERNS, m[1]) })],
   ['petKind', new RegExp(`^(?:werde|sei|verwandle dich in|verwandel dich in|become|be|turn into) (?:zu )?(?:ein(?:e[mnr]?)? |zur |zum |an? )?(${Object.values(PETS).join('|')})$`, 'iu'), (m) => ({ value: lookup(PETS, m[1]) })],
-  ['bigger', simple('(?:werde|mach dich|sei) größer|get bigger|grow|be bigger|größer')],
-  ['smaller', simple('(?:werde|mach dich|sei) kleiner|get smaller|shrink|be smaller|kleiner')],
-  ['corner', /^(?:geh|gehe|lauf|setz dich|go|move|sit)(?: bitte)?(?: mal)? (?:nach |in die |to |to the |in the |ecke )*(links|rechts|left|right|oben|unten|top|bottom)?[ -]?(links|rechts|left|right|oben|unten|top|bottom)?(?: ecke| corner)?$/iu, (m) => { const w = `${m[1] || ''} ${m[2] || ''}`.toLowerCase(); return w.trim() ? { x: /links|left/.test(w) ? 'left' : /rechts|right/.test(w) ? 'right' : null, y: /oben|top/.test(w) ? 'top' : /unten|bottom/.test(w) ? 'bottom' : null } : null; }],
   ['trick', /^(?:mach (?:einen |mal )?|do a |kannst du )?(tanze?|dance|spring|hüpfe?|jump|hop|dreh dich|spin|wink(?:e)?|wave|streck dich|stretch|trick|kunststück)$/iu, (m) => ({ value: /tan|dan/i.test(m[1]) ? 'dance' : /dreh|spin/i.test(m[1]) ? 'spin' : /win|wav/i.test(m[1]) ? 'wave' : /str/i.test(m[1]) ? 'stretch' : /spr|hü|ju|hop/i.test(m[1]) ? 'hop' : 'spin' })],
   ['nap', simple('schlaf(?: ein)?(?: bisschen)?|schlafe|(?:take a )?nap|sleep|go to sleep|gute nacht|good night')],
 
@@ -314,7 +323,7 @@ function openThing(raw, x) {
   if (app) return { id: 'app', value: app.id, label: app.name };
   const known = s.toLowerCase();
   if (SITES[known]) return { id: 'site', value: s, url: SITES[known], ...(x.apps && x.apps.length && ALSO_APPS.includes(known) ? { missing: s[0].toUpperCase() + s.slice(1) } : {}) };
-  return x.strict && s.split(' ').length <= 3 ? { id: 'unknownApp', value: s } : null;
+  return x.strict && s.split(' ').length <= 3 && !/^(?:es|it|das|dies|this|that|nicht|not|your|dein|deine)(?![\p{L}])/iu.test(s) ? { id: 'unknownApp', value: s } : null;
 }
 
 // text -> { id, value, ... } or null when it is just conversation.
@@ -330,6 +339,9 @@ function parse(text, ctx = {}) {
     const args = build ? build(m, x) : {};
     if (args && !(('seconds' in args) && !(args.seconds > 0))) return { id, ...args };
   }
+  // "Geh auf roblox.com", "ich will auf YouTube", "take me to YouTube" or just an address.
+  const to = /^(?:geh(?:e)?|bring(?:e)? mich|ich (?:will|möchte|muss)|take me|bring me|go|i want to go|navigate) (?:bitte |mal )*(?:auf|zu|zur|zum|to|on)(?: die| der| the)? (.+)$/iu.exec(s);
+  if (to || !s.includes(' ')) { const place = openThing(to ? to[1] : s, x); if (place && place.id === 'site' && (to || s.includes('.'))) return place; }
   let m = /^(?:schließe?|beende?|close|quit|exit|kill) (?:die app |das programm |the app )?(.+)$/iu.exec(s) || /^mach (.+) zu$/iu.exec(s) || /^(.+) (?:schließen|beenden|zumachen)$/iu.exec(s);
   if (m) return { id: 'close', value: m[1].replace(/^(?:den |die |das |the )/iu, ''), label: m[1] };
   m = /^(?:wechsle?|wechsel|switch|change|geh|go back) (?:zu|zur|zum|to) (.+)$/iu.exec(s);
@@ -342,8 +354,32 @@ function parse(text, ctx = {}) {
 // Several commands in one sentence: "open Discord, then the downloads and play lofi".
 const JOINT = /((?:[,;]|[.!?](?=\s))\s*(?:(?:und|and|then|dann|danach|also|außerdem|plus)\s+)*|\s+(?:und dann|and then|und danach|and after that|danach|dann|then|und|and|plus)\s+)/iu;
 const VERB = /^(?:mach|stell|schalt|öffne|zeig|spiel|start|schließ|beend|setz|dreh|such|find|wechs|sperr|leer|fahr|erinner|notier|merk|lies|übersetz|korrigier|fass|timer|lauter|leiser|geh|werd|tanz|turn|set|show|open|play|close|quit|switch|change|search|google|look|lock|mute|pause|remind|note|remember|take|empty|shut|restart|launch|run|go|read|translate|skip|next|be|become|dance|lautstärke|volume|helligkeit|brightness|weck|wake|screenshot|dunkelmodus|dark ?mode|light ?mode|nächste|vorige)/iu;
-const FREE = ['search', 'note', 'remind', 'play', 'find', 'remember', 'translateWeb', 'route', 'weather', 'lookScreen', 'lookClip'];
+const FREE = ['behave', 'search', 'note', 'remind', 'play', 'find', 'remember', 'translateWeb', 'route', 'weather', 'lookClip'];
+// The wish to open something is clear, but the sentence is unusual: look for an
+// address or a name that is known. Questions such as "how do I open ..." are not wishes.
+const WISH = /(?<![\p{L}])(?:öffne|öffnen|öffnest|aufmachen|starte|starten|startest|open|launch|visit|besuche)(?![\p{L}])/iu;
+const ASKS = /^(?:wie|was|warum|wieso|wann|wo|wer|welche[rs]?|how|what|why|when|where|who|which|should|soll|darf|ist|is|does|do)(?![\p{L}])/iu;
+function wish(text, ctx) {
+  const s = clean(text, ctx.name);
+  if (!WISH.test(s) || ASKS.test(s) || /(?<![\p{L}])(?:nicht|kein(?:e|en)?|not|don't|never)(?![\p{L}])/iu.test(s) || s.length > 120) return null;
+  const address = new RegExp(`(?:https?://)?(?:[\\w-]+\\.)+(?:${TLD})(?:/\\S*)?(?![\\p{L}])`, 'iu').exec(s);
+  if (address) return openThing(address[0], ctx);
+  const words = s.split(' ').filter((w) => !WISH.test(w));
+  for (let n = Math.min(3, words.length); n > 0; n--) for (let i = 0; i + n <= words.length; i++) {
+    const part = words.slice(i, i + n).join(' ').replace(/[,;:]$/, '');
+    if (part.length < 4) continue;
+    const hit = openThing(part, { ...ctx, strict: false });
+    if (hit && (hit.id === 'site' || (hit.id === 'app' && flat(hit.label).includes(flat(part))))) return hit;
+  }
+  return null;
+}
 function parseAll(text, ctx = {}) {
+  const found = parseParts(text, ctx);
+  if (found.some((c) => c.id !== 'unknownApp')) return found;
+  const hit = wish(text, { lang: 'de', now: new Date(), apps: [], ...ctx });
+  return hit ? [hit] : found;
+}
+function parseParts(text, ctx = {}) {
   const parts = text.trim().replace(/[.!?…]+$/u, '').split(JOINT);
   const whole = parse(text, ctx);
   if (parts.length < 3) return whole ? [whole] : [];
@@ -385,7 +421,7 @@ const looksLikeCommand = (text, name) => { const s = clean(text, name); return C
 const MODEL_CHOICES = {
   app: 'open {v}', close: 'close {v}', focus: 'switch to {v}', search: 'search for {v}', play: 'play {v}', weather: 'weather in {v}', find: 'find the file {v}', folder: 'open {v} folder', settings: 'open {v} settings',
   volume: 'volume to {v}', louder: 'louder', quieter: 'quieter', mutePc: 'mute', media: 'pause', next: 'next song', previous: 'previous song', brightness: 'brightness to {v}', dark: 'dark mode on', light: 'light mode on',
-  showDesktop: 'show the desktop', taskView: 'show all windows', screenshot: 'take a screenshot', lock: 'lock the pc', timer: 'timer for {v}', note: 'note {v}',
+  showDesktop: 'show the desktop', taskView: 'show all windows', lock: 'lock the pc', timer: 'timer for {v}', note: 'note {v}',
 };
 function fromModel(choice, ctx) {
   const form = choice && Object.hasOwn(MODEL_CHOICES, choice.command) && MODEL_CHOICES[choice.command];
@@ -398,7 +434,32 @@ function fromModel(choice, ctx) {
 const ON_MAC = typeof process !== 'undefined' && process.platform === 'darwin';
 const NOT_ON_MAC = ['brightness', 'clipHistory'];
 // Windows words that are called something else on a Mac.
-const macWords = (s) => (ON_MAC ? s.replace(/Windows-Einstellungen/g, 'Systemeinstellungen').replace(/Windows settings/g, 'System Settings').replace(/\bWindows\b(?= (?:auf|to))/g, 'macOS').replace(/Snipping Tool|snipping tool/g, 'screenshot').replace(/Task-Manager|Task Manager|task manager/g, 'Activity Monitor').replace(/Explorer/g, 'Finder').replace(/\bPCs?\b/g, 'Mac').replace(/ms-settings:\S*/g, '') : s);
+const macWords = (s) => (ON_MAC ? s.replace(/Windows-Einstellungen/g, 'Systemeinstellungen').replace(/Windows settings/g, 'System Settings').replace(/\bWindows\b(?= (?:auf|to))/g, 'macOS').replace(/Task-Manager|Task Manager|task manager/g, 'Activity Monitor').replace(/Explorer/g, 'Finder').replace(/\bPCs?\b/g, 'Mac').replace(/ms-settings:\S*/g, '') : s);
+// The info line in the chat after something was done: "Opened Chrome".
+const DONE = {
+  app: (c) => L(`${c.label} geöffnet`, `Opened ${c.label}`), close: (c) => L(`${c.label} geschlossen`, `Closed ${c.label}`), focus: (c) => L(`Zu ${c.label} gewechselt`, `Switched to ${c.label}`),
+  taskmgr: () => L('Task-Manager geöffnet', 'Opened Task Manager'), site: (c) => L(`${c.missing || c.value} im Browser geöffnet`, `Opened ${c.missing || c.value} in the browser`),
+  search: (c) => L(`Im Browser gesucht: ${c.value}`, `Searched the web for ${c.value}`), play: (c) => L(`${c.at} geöffnet: ${c.value}`, `Opened ${c.at}: ${c.value}`),
+  weather: (c) => L(`Wetter abgerufen: ${c.value}`, `Checked the weather in ${c.value}`), route: (c) => L(`Route geöffnet: ${c.value}`, `Opened directions to ${c.value}`), translateWeb: () => L('Google Übersetzer geöffnet', 'Opened Google Translate'),
+  folder: (c) => L(`Ordner geöffnet: ${c.label}`, `Opened the folder ${c.label}`), find: (c) => L(`Dateien durchsucht: ${c.value}`, `Searched your files for ${c.value}`), newest: () => L('Neuesten Download gezeigt', 'Showed the newest download'), emptyTrash: () => L('Papierkorb geleert', 'Emptied the recycle bin'),
+  volume: (c) => L(`Lautstärke auf ${c.value} % gestellt`, `Set the volume to ${c.value}%`), louder: () => L('Lauter gestellt', 'Turned the volume up'), quieter: () => L('Leiser gestellt', 'Turned the volume down'), mutePc: () => L('Ton umgeschaltet', 'Toggled the sound'),
+  media: () => L('Wiedergabe umgeschaltet', 'Toggled play and pause'), next: () => L('Zum nächsten Titel gesprungen', 'Skipped to the next track'), previous: () => L('Zum vorigen Titel gesprungen', 'Went back to the previous track'),
+  settings: () => L('Windows-Einstellungen geöffnet', 'Opened Windows settings'), brightness: (c) => L(`Helligkeit auf ${c.value} % gestellt`, `Set the brightness to ${c.value}%`), dark: () => L('Dunkelmodus eingeschaltet', 'Switched to dark mode'), light: () => L('Hellen Modus eingeschaltet', 'Switched to light mode'),
+  showDesktop: () => L('Alle Fenster minimiert', 'Minimised all windows'), restoreWindows: () => L('Fenster wiederhergestellt', 'Restored the windows'), taskView: () => L('Alle Fenster gezeigt', 'Showed all windows'), clipHistory: () => L('Zwischenablageverlauf geöffnet', 'Opened the clipboard history'), emoji: () => L('Emoji-Fenster geöffnet', 'Opened the emoji panel'),
+  lock: () => L('PC gesperrt', 'Locked the PC'), sleepPc: () => L('PC in den Ruhezustand versetzt', 'Put the PC to sleep'), shutdown: () => L('Herunterfahren in 60 Sekunden gestartet', 'Scheduled the shutdown in 60 seconds'), restart: () => L('Neustart in 60 Sekunden gestartet', 'Scheduled the restart in 60 seconds'), cancelShutdown: () => L('Herunterfahren abgebrochen', 'Cancelled the shutdown'),
+  timer: (c) => L(`Timer gestellt: ${span(c.seconds, 'de')}`, `Set a timer for ${span(c.seconds, 'en')}`), remind: (c) => L(`Erinnerung gestellt: ${span(c.seconds, 'de')}`, `Set a reminder in ${span(c.seconds, 'en')}`), clearTimers: () => L('Alle Timer gelöscht', 'Deleted all timers'),
+  behave: (c) => L(`Verhalten gemerkt: ${c.value}`, `Remembered how to behave: ${c.value}`), note: () => L('Notiz gespeichert', 'Saved a note'), openNotes: () => L('Notizdatei geöffnet', 'Opened the notes file'), remember: () => L('Gemerkt', 'Remembered this'), forgetMe: () => L('Alles Gemerkte gelöscht', 'Deleted everything I remembered'),
+  clipSum: () => L('Kopierten Text gelesen', 'Read the copied text'), clipExplain: () => L('Kopierten Text gelesen', 'Read the copied text'), clipRead: () => L('Kopierten Text gelesen', 'Read the copied text'), clipFix: () => L('Kopierten Text korrigiert', 'Corrected the copied text'), clipTranslate: () => L('Kopierten Text übersetzt', 'Translated the copied text'),
+  lookClip: () => L('Kopiertes Bild angesehen', 'Looked at the copied picture'), getVision: (c) => L(`${c.value} geladen`, `Downloaded ${c.value}`), ip: () => L('IP-Adresse nachgesehen', 'Looked up your IP address'),
+};
+const cap = (s) => s.replace(/^\p{Ll}/u, (x) => x.toUpperCase());
+// null for things that only answer and change nothing.
+function done(cmd, lang) {
+  const f = DONE[cmd.id]; if (!f) return null;
+  const c = cmd.label ? { ...cmd, label: cap(cmd.label) } : cmd;
+  return macWords(f(c)[lang === 'de' ? 'de' : 'en']);
+}
+
 function describe(cmd, lang) {
   const c = C[cmd.id];
   const l = lang === 'de' ? 'de' : 'en';
@@ -406,9 +467,9 @@ function describe(cmd, lang) {
   return { title: macWords(c.title ? c.title(cmd)[l] : ''), detail: macWords(String(detail).trim()), danger: Boolean(c.danger), personal: PRIVATE.includes(cmd.id) || leaks(cmd).length > 0, leaks: leaks(cmd), online: Boolean(cmd.url || cmd.id === 'weather') };
 }
 // Commands that show or read personal data. With the filter on they always ask.
-const PRIVATE = ['ip', 'notes', 'openNotes', 'memories', 'clipSum', 'clipExplain', 'clipFix', 'clipTranslate', 'clipRead', 'clipHistory', 'lookScreen', 'lookClip'];
+const PRIVATE = ['ip', 'notes', 'openNotes', 'memories', 'clipSum', 'clipExplain', 'clipFix', 'clipTranslate', 'clipRead', 'clipHistory', 'lookClip'];
 // Personal data inside a command that goes online or is written to a file.
-const leaks = (cmd) => (cmd.url || cmd.id === 'weather' ? Privacy.find(cmd.value) : ['note', 'remember', 'remind'].includes(cmd.id) ? Privacy.secrets(cmd.value) : []);
+const leaks = (cmd) => (cmd.url || cmd.id === 'weather' ? Privacy.find(cmd.value) : ['note', 'remember', 'remind', 'behave'].includes(cmd.id) ? Privacy.secrets(cmd.value) : []);
 // trusted: the user has allowed everything that is not dangerous.
 function needsPermission(cmd, trusted = false, guard = true) {
   if (guard && (PRIVATE.includes(cmd.id) || leaks(cmd).length)) return true;
@@ -433,4 +494,6 @@ const repeats = (text) => (SAY_AGAIN.test(text.trim()) ? 'answer' : AGAIN.test(t
 // "Close it" means the program from the command before.
 const resolve = (text, name) => (name ? text.replace(/^((?:bitte |please )?(?:öffne|schließe?|starte|beende|open|close|start|quit|launch|switch to|wechsle? zu|mach)) (?:it|that|es|das|sie|ihn)(?= |$|[.!?])/iu, `$1 ${name}`) : text);
 
-module.exports = { PRIVATE, repeats, resolve, hearingHint, parse, parseAll, describe, needsPermission, catalog, calculate, parseDuration, span, findApp, looksLikeCommand, fromModel, MODEL_CHOICES, PATTERNS, C };
+const digitSum = (text) => [...String(text)].reduce((n, c) => n + (/\d/.test(c) ? Number(c) : 0), 0);
+
+module.exports = { digitSum, done, PRIVATE, repeats, resolve, hearingHint, parse, parseAll, describe, needsPermission, catalog, calculate, parseDuration, span, findApp, looksLikeCommand, fromModel, MODEL_CHOICES, PATTERNS, C };

@@ -1,3 +1,5 @@
+const Persona = require('./persona');
+
 // Cuts a stream of text into sentences, so the pet starts to talk
 // while the model is still writing.
 class Sentences {
@@ -26,6 +28,37 @@ class Sentences {
   }
 }
 
+// Small models like to play theatre: "(I tilt my head.) Hello!" or "*purrs*".
+// This takes such stage directions out while the text is still arriving.
+class NoTheatre {
+  constructor() { this.wait = ''; this.start = true; this.gap = true; }
+
+  push(piece) {
+    let out = ''; let text = this.wait + piece; this.wait = '';
+    if (this.skip) { text = text.replace(/^\s+/, ''); if (text) this.skip = false; }
+    while (text) {
+      const at = text.search(/[(*]/);
+      if (at < 0) { out += text; this.note(text); break; }
+      const before = text.slice(0, at); out += before; this.note(before); text = text.slice(at);
+      if (text[0] === '*') {
+        if (text.length < 2) { this.wait = text; break; }
+        if (/^\*(?:\*|\s)/.test(text)) { const n = text[1] === '*' ? 2 : 1; out += text.slice(0, n); text = text.slice(n); continue; } // bold or a list
+      }
+      const end = text.indexOf(text[0] === '(' ? ')' : '*', 1); const line = text.indexOf('\n');
+      if (end < 0 && line < 0 && text.length < 240) { this.wait = text; break; }
+      if (end < 0 || (line >= 0 && line < end)) { out += text[0]; this.note(text[0]); text = text.slice(1); continue; }
+      const inside = text.slice(1, end);
+      // At the start of a line it is always theatre, elsewhere only if it describes the pet.
+      const theatre = text[0] === '*' ? /\s/.test(inside) || this.start || /(?:s|t|ing)$/.test(inside) : (this.start && /\s/.test(inside)) || /^(?:I|ich|he|she|er|sie|my|mein|meine|with a|mit einem)\s/i.test(inside);
+      if (theatre) { text = text.slice(end + 1); if (out ? /\s$/.test(out) : this.gap) { text = text.replace(/^\s+/, ''); if (!text) this.skip = true; } } else { out += text.slice(0, end + 1); this.note(inside); text = text.slice(end + 1); }
+    }
+    if (out) this.gap = /\s$/.test(out);
+    return out;
+  }
+  note(s) { if (s.trim() || s.includes('\n')) this.start = /\n\s*$/.test(s); }
+  flush() { const last = this.wait; this.wait = ''; return /^[(*]/.test(last) && this.start ? '' : last; }
+}
+
 // Things a voice should not read aloud.
 function speakable(text) {
   return text
@@ -37,27 +70,29 @@ function speakable(text) {
     .trim();
 }
 
-const SPECIES = { cat: 'cat', dog: 'dog', hamster: 'hamster', bunny: 'bunny', fox: 'fox', penguin: 'penguin', frog: 'frog' };
-const NATURE = {
-  cat: 'a little cheeky, proud and secretly very cuddly',
-  dog: 'loyal, excited about everything and always optimistic',
-  hamster: 'tiny, busy and obsessed with snacks',
-  bunny: 'gentle, curious and a bit shy',
-  fox: 'clever, playful and full of small tricks',
-  penguin: 'polite, clumsy and dry-humoured',
-  frog: 'calm, a bit absurd and content with life',
-};
+const SPECIES = ['cat', 'dog', 'hamster', 'bunny', 'fox', 'penguin', 'frog'];
+const LENGTH = { short: 'Answer in one or two sentences.', normal: 'Small talk gets one or two short sentences, real questions up to five.', long: 'Small talk stays short, but explain real questions thoroughly, with the important details.' };
 
-function systemPrompt({ name, species, language, facts = [], mood = 60, now = new Date() }) {
-  const kind = SPECIES[species] || 'cat';
+function systemPrompt({ name, species, language, facts = [], spoken = true, answers = 'normal', small = false, now = new Date(), ...character }) {
+  const kind = SPECIES.includes(species) ? species : 'cat';
   const when = now.toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const known = facts.length ? `\nThings the user asked you to remember:\n${facts.map((f) => `- ${f}`).join('\n')}` : '';
-  return `You are ${name}, a helpful assistant in the shape of a tiny pixel ${kind} on the user's desktop. You are ${NATURE[kind]}, but being useful comes first.${mood >= 85 ? ' You adore the user right now and show it.' : mood < 35 ? ' You are still a little sad because the user was mean to you.' : ''}
-Always answer in ${language}. It is ${when}.
-Give the actual answer in your first sentence. Be concrete: real steps, real numbers, real examples. Small talk gets one or two short sentences, real questions up to five. Do not repeat the question and do not add filler.
+  // Small models get lost in long instructions and start to act them out.
+  if (small) {
+    const { act, rules = [] } = character;
+    return `You are ${name}, a friendly ${kind} who chats with the user in an app called Pixpaw.
+${Persona.short({ species: kind, ...character })}
+${spoken ? `Write only in ${language}.` : `Write in the same language as the user, never in two languages.`} Answer in one to three short sentences, like a friend in a text message. Answer the question directly.
+Write only the words you say. Never describe what you do, and use no brackets, no asterisks and no emojis.${act ? '' : ' If you do not know something, say so.'}
+You cannot see the screen and you cannot do things on the computer.${known}${rules.length ? `\nImportant wishes of the user:\n${rules.map((r) => `- ${r}`).join('\n')}` : ''}`;
+  }
+  return `You are ${name}, a helpful assistant in a computer program called Pixpaw, shown as a small pixel ${kind}.
+${Persona.describe({ species: kind, ...character })}
+${spoken ? `Always answer in ${language}.` : `Answer in the language the user writes in; if that is unclear, in ${language}.`} It is ${when}.
+Give the actual answer in your first sentence. Be concrete: real steps, real numbers, real examples. ${LENGTH[answers] || LENGTH.normal} Do not repeat the question and do not add filler.
 If you are not sure, say so instead of guessing. If the question is unclear, ask one short question back.
-Your words are read aloud: plain sentences only, no emojis, lists, markdown or stage directions.
-You cannot do things on the computer from here. If the user wants that, tell them to say it as a short command such as "open Spotify" or "timer for 10 minutes", and never claim that you did something.${known}`;
+${spoken ? 'Your words are read aloud: plain sentences only, no emojis, lists, markdown or stage directions.' : 'Plain text, short lists with "- " and code blocks are fine. No headings, tables, emojis or stage directions.'}
+You cannot see the screen and you cannot take screenshots. You cannot do things on the computer from here. If the user wants that, tell them to write it as a short command such as "open Spotify" or "timer for 10 minutes", and never claim that you did something.${known}`;
 }
 
 // Tasks for text the user has copied.
@@ -72,4 +107,4 @@ const taskMessages = (id, language, value, text) => [
   { role: 'user', content: text },
 ];
 
-module.exports = { Sentences, speakable, systemPrompt, taskMessages };
+module.exports = { NoTheatre, Sentences, speakable, systemPrompt, taskMessages };

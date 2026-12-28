@@ -4,31 +4,33 @@
 
 # Pixpaw
 
-**Ein kleines Pixel-Tier, das auf deinem Desktop schwebt, mit dir redet und Dinge erledigt.**<br>
-Gehirn, Stimme und Ohren laufen auf deinem eigenen Computer. Für Windows und Mac.
+**Ein privater KI-Assistent für deinen PC, mit einem Pixel-Tier, das einen eigenen Charakter hat.**<br>
+Gehirn, Stimme und Gehör laufen auf deinem eigenen Computer. Für Windows und Mac.
 
 [![Download](https://img.shields.io/badge/Download-Windows_und_Mac-ffb84d?style=for-the-badge&labelColor=2a2233)](../../releases/latest)
 [![Tutorial](https://img.shields.io/badge/Tutorial-5_Minuten-cfe6e4?style=for-the-badge&labelColor=2a2233)](docs/TUTORIAL.de.md)
 [![English](https://img.shields.io/badge/README-English-ef4f6b?style=for-the-badge&labelColor=2a2233)](README.md)
 
-<img src="docs/demo.gif" width="360" alt="Die Katze beantwortet eine Frage, öffnet nach Rückfrage Discord, verliebt sich nach einem Kompliment und schmollt nach einer Beleidigung">
+<img src="docs/chat.png" width="760" alt="Ein Chat mit der Katze: Sie nennt ihre Lieblingsmusik, öffnet Discord und YouTube und spielt auf Wunsch sauer">
 
 </div>
 
 ## Das Besondere
 
-- **Es hat Gefühle.** Bei Lob fliegen Herzen. Bei Beleidigungen weint es, wird sauer und schweigt, bis du dich entschuldigst.
-- **Es erledigt Dinge.** Über 70 Befehle auf Deutsch und Englisch, auch mehrere auf einmal: „Öffne Discord, spiel Lofi und Lautstärke auf 30.“
+- **Es hat einen Charakter.** Es hat Lieblingsdinge, erinnert sich an das, was es gesagt hat, und zeigt Gefühle. „Tu so, als ob du sauer bist“ klappt auch. Unter **Einstellungen > Persönlichkeit** bestimmst du, wie es sich benimmt.
+- **Es erledigt Dinge.** Über 70 Befehle in Alltagssprache auf Deutsch und Englisch, auch mehrere auf einmal: „Öffne Discord, spiel Lofi und Lautstärke auf 30.“ Eine Zeile im Chat zeigt, was gemacht wurde.
 - **Es fragt vorher.** Eine Karte zeigt genau, was passieren wird. Gefährliches braucht immer dein OK.
-- **Es bleibt privat.** Gespräche verlassen deinen PC nicht. Ein Filter warnt, bevor E-Mail-Adressen, Kartennummern oder Passwörter ins Internet gehen würden.
-- **Es sieht.** Zieh ein Bild darauf oder frag „Was siehst du auf meinem Bildschirm?“
-- **Es ist deins.** Sieben Tiere, zehn Muster, jede Farbe. Jede Stimme kannst du vor dem Laden anhören.
+- **Es bleibt privat.** Chats verlassen deinen PC nicht. Ein Filter warnt, bevor E-Mail-Adressen, Kartennummern oder Passwörter ins Internet gehen würden.
+- **Es lässt dich in Ruhe.** Es lebt in einem normalen Fenster, kann deinen Bildschirm nicht sehen, macht keine Screenshots, zeigt keine Werbung und redet nur, wenn du etwas fragst oder eine Erinnerung fällig ist. Fenster zu, und es ist weg.
+- **Es ist deins.** Sieben Tiere, zehn Muster, jede Farbe und über 100 Stimmen zum Anhören.
+
+Die App startet auf Englisch. Auf Deutsch stellst du sie unter **Settings > General > Language**.
 
 ## So geht’s los
 
-1. Lade die passende Datei aus dem [neuesten Release](../../releases/latest): **Pixpaw-Portable** für Windows, **arm64.dmg** für Macs mit Apple-Chip, **x64.dmg** für Intel-Macs.
+1. Lade die passende Datei aus dem [neuesten Release](../../releases/latest): **Pixpaw-Setup** für Windows (oder **Pixpaw-Portable** ohne Installation), **arm64.dmg** für Macs mit Apple-Chip, **x64.dmg** für Intel-Macs.
 2. Lies, was es darf, stimme zu und such Tier, Aussehen und Stimme aus.
-3. Klick auf **Aufwecken**. Pixpaw findet das schnellste Modell für deine Grafikkarte und richtet den Rest ein, auch [Ollama](https://ollama.com).
+3. Klick auf **Einrichten**. Pixpaw findet das schnellste Modell für deine Grafikkarte und richtet den Rest ein, auch [Ollama](https://ollama.com).
 
 > **„Der Computer wurde durch Windows geschützt“?** Die App ist noch nicht signiert. Klick auf **Weitere Informationen** und dann auf **Trotzdem ausführen**.
 >
@@ -36,7 +38,7 @@ Gehirn, Stimme und Ohren laufen auf deinem eigenen Computer. Für Windows und Ma
 
 **Du brauchst** Windows 10 oder 11 (64 Bit) oder macOS 12 oder neuer, etwa 3 GB freien Platz und Internet beim ersten Start. Eine Grafikkarte hilft, ist aber kein Muss.
 
-**Wieder loswerden?** Rechtsklick auf das Tier, dann **Pixpaw löschen …** Das entfernt App, Stimmen, Modelle und auf Wunsch auch Ollama.
+**Wieder loswerden?** Öffne **Einstellungen > Löschen**. Das entfernt App, Stimmen, Modelle und auf Wunsch auch Ollama.
 
 Alles Weitere steht im [Tutorial](docs/TUTORIAL.de.md), in der [Datenschutzerklärung](PRIVACY.md) und in den [Nutzungsbedingungen](TERMS.md).
 

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const Mac = require('./mac');
 const { download } = require('./download');
 const { runSigned } = require('./signed');
@@ -8,6 +8,8 @@ const { MODELS, VISION } = require('./hardware');
 
 const INSTALLER = 'https://ollama.com/download/OllamaSetup.exe';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const closeOllamaWindow = () => new Promise((done) => { execFile(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'taskkill.exe'), ['/F', '/T', '/IM', 'ollama app.exe'], { windowsHide: true }, (err) => done(!err)); });
 
 class Ollama {
   constructor(dir, base = 'http://127.0.0.1:11434') {
@@ -71,7 +73,9 @@ class Ollama {
   async install(onProgress) {
     if (process.platform === 'darwin') { await this.installMac(onProgress); return; }
     if (process.platform !== 'win32') throw new Error('Please install Ollama from https://ollama.com/download');
-    await runSigned({ url: INSTALLER, file: path.join(this.dir, 'OllamaSetup.exe'), company: 'Ollama', args: ['/SILENT', '/NORESTART'], onProgress });
+    await runSigned({ url: INSTALLER, file: path.join(this.dir, 'OllamaSetup.exe'), company: 'Ollama', args: ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'], onProgress });
+    // The installer opens Ollama's own window. Pixpaw only needs the part without one.
+    for (let i = 0; i < 8; i++) { await sleep(1000); if (await closeOllamaWindow()) break; }
     if (!(await this.waitUntilUp(5)) && !(await this.start())) throw new Error('Ollama was installed but does not start');
   }
 
@@ -139,8 +143,8 @@ class Ollama {
     return last.eval_duration ? last.eval_count / (last.eval_duration / 1e9) : 0;
   }
 
-  async *chat(model, messages, signal) {
-    const options = { num_ctx: 4096, num_predict: 400, temperature: 0.6 };
+  async *chat(model, messages, signal, { long = false, creative = 0.7, memory = 24 } = {}) {
+    const options = { num_ctx: memory > 24 ? 8192 : 4096, num_predict: long ? 1200 : 600, temperature: Math.max(0, Math.min(1.3, creative)) };
     for await (const msg of this.stream('/api/chat', { ...this.options(model), messages, options }, signal)) {
       if (msg.message && msg.message.content) yield msg.message.content;
     }

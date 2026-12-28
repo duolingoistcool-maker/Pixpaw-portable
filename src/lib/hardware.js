@@ -66,4 +66,7 @@ function recommendVision({ gpu, ramGB }) {
   return VISION.filter((m) => m.needs <= room).pop() || VISION[0];
 }
 
-module.exports = { recommendVision, VISION, detect, recommend, parseNvidia, MODELS };
+// Very small models need shorter instructions.
+const isSmall = (model) => /(?:^|[:_-])e?(?:0\.\d+|1(?:\.\d+)?|2(?:\.\d+)?)b(?![a-z\d])|\d{3}m(?![a-z\d])|tinyllama|smollm/i.test(String(model || ''));
+
+module.exports = { isSmall, recommendVision, VISION, detect, recommend, parseNvidia, MODELS };

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { recommend, parseNvidia } = require('../src/lib/hardware');
-const { Sentences, speakable } = require('../src/lib/text');
+const { NoTheatre, Sentences, speakable, systemPrompt } = require('../src/lib/text');
 const { readCatalog } = require('../src/lib/piper');
 const { Store } = require('../src/lib/store');
 const { Endpoint, wavFile } = require('../src/ui/voice');
@@ -74,7 +74,7 @@ test('settings survive a restart and a broken file', () => {
   assert.equal(new Store(f).data.species, 'cat');
 });
 
-const { parse, describe, needsPermission, fromModel, calculate, C } = require('../src/lib/commands');
+const { done, parse, describe, needsPermission, fromModel, calculate, C } = require('../src/lib/commands');
 const apps = ['Spotify', 'Discord', 'Google Chrome', 'Uninstall Spotify', 'Visual Studio Code', 'Blender 4.2'].map((name) => ({ name, id: name }));
 
 test('every example in the command list is understood, in both languages', () => {
@@ -126,6 +126,8 @@ test('hears a quiet microphone and notices a dead one', () => {
 
 const { parseAll } = require('../src/lib/commands');
 const Mood = require('../src/lib/mood');
+const Persona = require('../src/lib/persona');
+const { isSmall } = require('../src/lib/hardware');
 const { firstVideo } = require('../src/lib/actions');
 const ids = (text) => parseAll(text, { apps, name: 'Sunny', lang: 'de' }).map((c) => c.id);
 
@@ -143,7 +145,7 @@ test('several commands in one sentence', () => {
 test('trusted pets still ask before dangerous things', () => {
   const p = (s) => needsPermission(parse(s, { apps }), true);
   for (const s of ['fahr den PC herunter', 'starte den PC neu', 'leere den Papierkorb', 'vergiss alles über mich']) assert.equal(p(s), true, s);
-  for (const s of ['öffne discord', 'play lofi', 'mach einen screenshot']) assert.equal(p(s), false, s);
+  for (const s of ['öffne discord', 'play lofi']) assert.equal(p(s), false, s);
 });
 
 test('feels insults and praise, but only when they are meant for the pet', () => {
@@ -152,10 +154,81 @@ test('feels insults and praise, but only when they are meant for the pet', () =>
   for (const s of ['ich bin so dumm', 'mein Lehrer ist dumm', 'Was ist ein Idiot?', 'Welches Handy ist das beste?', 'is this a bad idea?']) assert.equal(Mood.read(s), null, s);
 });
 
-test('sulks after an insult and forgives after sorry', () => {
-  let s = { mood: 60, sulkUntil: 0, sorrys: 0 }; const go = (k) => { s = Mood.react(1000, s, k); return s.what; };
-  assert.equal(go('insult'), 'hurt'); assert.equal(go('other'), 'refuse'); assert.equal(go('sorry'), 'forgive'); assert.equal(s.sulkUntil, 0);
-  go('insult'); assert.equal(go('insult'), 'worse'); assert.equal(go('insult'), 'worse'); assert.equal(go('sorry'), 'almost'); assert.equal(go('sorry'), 'forgive');
+test('feelings change the mood but never stop it from helping', () => {
+  assert.ok(Mood.react(60, 'insult') < 60); assert.ok(Mood.react(60, 'praise') > 60); assert.equal(Mood.react(20, 'insult'), 20); assert.equal(Mood.react(100, 'praise'), 100);
+  assert.equal(Mood.read('ich dich auch'), 'praise');
+  for (const l of ['de', 'en']) for (const f of ['praise', 'thanks', 'sorry', 'insult']) assert.ok(Mood.line(l, f));
+});
+
+test('plays a feeling when asked, and stops again', () => {
+  for (const [s, w] of [['tu mal so als ob du sauer bist', 'angry'], ['Tu so, als ob du traurig bist', 'sad'], ['kannst du so tun, als ob du müde bist?', 'tired'], ['pretend to be angry', 'angry'], ['act like you are scared', 'scared'], ['sei wieder normal', 'stop'], ['be yourself again', 'stop']]) assert.equal(Persona.act(s), w, s);
+  for (const s of ['ich bin sauer', 'was ist sauer', 'be careful', 'why are you angry?']) assert.equal(Persona.act(s), null, s);
+});
+
+test('the model knows the character, the favourites and the rules', () => {
+  for (const small of [true, false]) {
+    const p = systemPrompt({ name: 'Mochi', species: 'cat', language: 'English', favourites: { music: 'metal' }, rules: ['Call me Ben'], facts: ['I like tea'], act: 'angry', small });
+    for (const x of ['metal', 'tuna', 'Call me Ben', 'I like tea', 'angry']) assert.ok(p.includes(x), `${small} ${x}`);
+  }
+  assert.ok(isSmall('gemma3:1b') && isSmall('qwen3.5:0.8b') && isSmall('gemma3:270m')); assert.ok(!isSmall('gemma3:4b') && !isSmall('gemma4:e4b') && !isSmall('mistral:7b') && !isSmall('llama3.1:8b'));
+});
+
+test('takes stage directions out, also when they arrive in pieces', () => {
+  const run = (s, n) => { const f = new NoTheatre(); let out = ''; for (let i = 0; i < s.length; i += n) out += f.push(s.slice(i, i + n)); return (out + f.flush()).trim(); };
+  for (const n of [1, 3, 500]) {
+    assert.equal(run('(I tilted my head slightly, a tiny puff of pixel dust escaping.) Das ist eine Frage.', n), 'Das ist eine Frage.');
+    assert.equal(run('*purrs softly* Hello! *tilts my head* How are you?', n), 'Hello! How are you?');
+    assert.equal(run('Berlin (3.7 million people) is **big**.', n), 'Berlin (3.7 million people) is **big**.');
+    assert.equal(run('Two things:\n* milk\n* 2 * 3 eggs', n), 'Two things:\n* milk\n* 2 * 3 eggs');
+  }
+});
+
+test('understands everyday sentences', () => {
+  const id = (s) => { const c = parseAll(s, { apps, name: 'Mochi' }); return c.length ? c[0].id : null; };
+  for (const s of ['öffne für mich roblox.com', 'Öffne mir bitte mal roblox.com', 'kannst du für mich roblox.com öffnen?', 'geh auf roblox.com', 'ich will auf roblox.com', 'roblox.com', 'open roblox.com for me', 'could you go to roblox.com', 'take me to youtube']) assert.equal(id(s), 'site', s);
+  for (const s of ['öffne für mich Discord', 'ich will Discord öffnen', 'I want to open discord', 'ich möchte dass du discord öffnest']) assert.equal(id(s), 'app', s);
+  for (const s of ['wie öffne ich roblox.com', 'öffne bitte nicht roblox.com', 'was ist roblox', 'ich will ein Eis', 'ich will auf den mond']) assert.equal(id(s), null, s);
+});
+
+test('digit sums are calculated, not guessed', () => {
+  const { digitSum } = require('../src/lib/commands');
+  assert.equal(digitSum('192.168.1.1'), 29); assert.equal(digitSum('4711'), 13);
+  assert.equal(parse('was ist die quersumme von 4711').value, '4711'); assert.equal(parse('quersumme davon').value, '');
+  for (const s of ['was ist die quersumme meiner ip', 'What is the digit sum of my IP?', 'Quersumme meiner IP-Adresse']) assert.deepEqual([parse(s).id, parse(s).sum], ['ip', true], s);
+  assert.equal(parse('was ist eine quersumme'), null);
+});
+
+test('says what it did', () => {
+  assert.equal(done({ id: 'app', label: 'chrome' }, 'en'), 'Opened Chrome'); assert.equal(done({ id: 'site', value: 'roblox.com' }, 'de'), 'roblox.com im Browser geöffnet');
+  assert.equal(done({ id: 'clock' }, 'en'), null);
+  const silent = ['timers', 'notes', 'memories', 'clock', 'date', 'calc', 'load', 'hungry', 'disk', 'power', 'uptime', 'coin', 'dice', 'digitSum', 'help', 'noScreen', 'petKind', 'petPattern', 'trick', 'nap'];
+  for (const id of Object.keys(C)) assert.equal(Boolean(done({ id, value: 'x', label: 'x', seconds: 60, at: 'YouTube' }, 'en')), !silent.includes(id), id);
+});
+
+test('has no way to see the screen', () => {
+  for (const s of ['take a screenshot', 'mach einen screenshot', 'was siehst du auf meinem bildschirm', 'was ist auf meinem Bildschirm?', 'what do you see on my screen?', 'öffne das snipping tool']) assert.equal(parse(s, { apps }).id, 'noScreen', s);
+  const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(path.join(d, f.name)) : /\.js$/.test(f.name) ? [path.join(d, f.name)] : []));
+  for (const f of files(path.join(__dirname, '../src'))) assert.ok(!/desktopCapturer|capturePage|screencapture|ms-screenclip|getDisplayMedia/.test(fs.readFileSync(f, 'utf8')), f);
+});
+
+test('keeps chats, forgets them when asked and never saves twice', () => {
+  const { Chats } = require('../src/lib/chats');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pixpaw-')), 'chats.json');
+  const a = new Chats(file); a.add('user', 'Hello there'); a.add('pet', 'Hi!'); a.add('info', 'Opened Chrome'); a.add('user', '(hidden)', { hidden: true });
+  const b = new Chats(file); assert.equal(b.list().length, 1); assert.equal(b.list()[0].title, 'Hello there');
+  const id = b.list()[0].id; assert.deepEqual(b.open(id).map((m) => m.role), ['user', 'pet', 'info', 'user']);
+  assert.deepEqual(b.history(id), [{ role: 'user', content: 'Hello there' }, { role: 'assistant', content: 'Hi!' }, { role: 'assistant', content: 'Opened Chrome' }]);
+  b.setKeep(false); assert.ok(!fs.existsSync(file)); b.add('user', 'secret'); assert.ok(!fs.existsSync(file));
+  fs.writeFileSync(file, 'broken'); assert.equal(new Chats(file).list().length, 0);
+});
+
+test('older versions start in English and keep their voice as a choice', () => {
+  const { Store, upgrade } = require('../src/lib/store');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pixpaw-')), 'settings.json');
+  fs.writeFileSync(file, JSON.stringify({ ui: 'de', voice: 'de_DE-kerstin-low', follow: true, facts: ['x'] }));
+  const s = new Store(file); upgrade(s); assert.deepEqual([s.data.ui, s.data.voice, s.data.oldVoice, s.data.follow, s.data.facts], ['en', null, 'de_DE-kerstin-low', false, ['x']]);
+  s.set({ ui: 'de' }); upgrade(s); assert.equal(s.data.ui, 'de');
+  const { newer } = require('../src/lib/update'); assert.ok(newer('0.10.0', '0.9.9') && !newer('v0.7.0', '0.7.0'));
 });
 
 test('finds the first video of a search page', () => {
@@ -174,7 +247,7 @@ test('finds personal data, but not every number', () => {
 
 test('personal data always needs a yes while the protection is on', () => {
   const ask = (s, guard = true) => needsPermission(parse(s, { apps }), true, guard);
-  for (const s of ['was ist meine ip', 'zeig meine notizen', 'was weißt du über mich', 'lies die zwischenablage vor', 'was siehst du auf meinem bildschirm', 'suche nach ben@web.de', 'notiere mein passwort ist hallo123']) assert.equal(ask(s), true, s);
+  for (const s of ['was ist meine ip', 'zeig meine notizen', 'was weißt du über mich', 'lies die zwischenablage vor', 'suche nach ben@web.de', 'notiere mein passwort ist hallo123']) assert.equal(ask(s), true, s);
   assert.equal(ask('was ist meine ip', false), false);
   assert.equal(ask('suche nach katzen'), false);
   assert.equal(describe(parse('suche nach ben@web.de'), 'de').online, true);
