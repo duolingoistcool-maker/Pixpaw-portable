@@ -11,7 +11,7 @@ Brain, voice and hearing run on your own computer. For Windows and Mac.
 [![Tutorial](https://img.shields.io/badge/Tutorial-5_minutes-cfe6e4?style=for-the-badge&labelColor=2a2233)](docs/TUTORIAL.md)
 [![Deutsch](https://img.shields.io/badge/README-Deutsch-ef4f6b?style=for-the-badge&labelColor=2a2233)](README.de.md)
 
-<img src="docs/chat.png" width="760" alt="A chat with the cat: it names its favourite music, opens Discord and YouTube, and plays being angry when asked">
+<img src="docs/desktop.png" width="760" alt="The cat on a Windows desktop: it has pressed Settings and Use Fahrenheit on a web page and reports that it is done">
 
 </div>
 
@@ -45,6 +45,8 @@ Brain, voice and hearing run on your own computer. For Windows and Mac.
 **You need** Windows 10 or 11 (64 bit) or macOS 12 or newer, about 3 GB of free space and internet for the first start. A graphics card helps but is not required.
 
 <div align="center">
+<img src="docs/chat.png" width="760" alt="A chat with the cat: it names its favourite music, opens Discord and YouTube, and plays being angry when asked">
+
 <img src="docs/personality.png" width="49%" alt="Settings for the personality"> <img src="docs/ask.png" width="49%" alt="The card that asks before a website is opened">
 </div>
 

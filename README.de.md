@@ -11,7 +11,7 @@ Gehirn, Stimme und Gehör laufen auf deinem eigenen Computer. Für Windows und M
 [![Tutorial](https://img.shields.io/badge/Tutorial-5_Minuten-cfe6e4?style=for-the-badge&labelColor=2a2233)](docs/TUTORIAL.de.md)
 [![English](https://img.shields.io/badge/README-English-ef4f6b?style=for-the-badge&labelColor=2a2233)](README.md)
 
-<img src="docs/chat.png" width="760" alt="Ein Chat mit der Katze: Sie nennt ihre Lieblingsmusik, öffnet Discord und YouTube und spielt auf Wunsch sauer">
+<img src="docs/desktop.png" width="760" alt="Die Katze auf einem Windows-Desktop: Sie hat auf einer Webseite Settings und Use Fahrenheit gedrückt und meldet, dass sie fertig ist">
 
 </div>
 
