@@ -183,6 +183,13 @@ test('takes stage directions out, also when they arrive in pieces', () => {
   }
 });
 
+test('notices the language of a message', () => {
+  const { guessLanguage } = require('../src/lib/text');
+  for (const x of ['du bist süß', 'ich dich auch', 'Was machst du gerade?', 'sei wieder normal', 'Tu mal so, als ob du sauer bist']) assert.equal(guessLanguage(x), 'de', x);
+  for (const x of ['You are so cute!', 'What is the capital of France?', 'Say hello to me', 'be yourself again']) assert.equal(guessLanguage(x), 'en', x);
+  assert.equal(guessLanguage('ok'), null);
+});
+
 test('understands everyday sentences', () => {
   const id = (s) => { const c = parseAll(s, { apps, name: 'Mochi' }); return c.length ? c[0].id : null; };
   for (const s of ['öffne für mich roblox.com', 'Öffne mir bitte mal roblox.com', 'kannst du für mich roblox.com öffnen?', 'geh auf roblox.com', 'ich will auf roblox.com', 'roblox.com', 'open roblox.com for me', 'could you go to roblox.com', 'take me to youtube']) assert.equal(id(s), 'site', s);

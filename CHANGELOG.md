@@ -11,6 +11,7 @@
 - Brain settings: length, creativity and how much it remembers
 - Understands everyday sentences such as "Could you open roblox.com for me?"
 - Small models no longer answer with stage directions such as "(I tilt my head)"
+- A window with a bar shows the progress while Pixpaw is being removed
 - Fixed: after "Allow" sometimes nothing happened
 
 ## 0.6.0

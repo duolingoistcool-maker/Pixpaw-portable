@@ -14,6 +14,6 @@ if (process.platform === 'win32') {
 } else if (process.platform === 'darwin') {
   const out = path.join(root, 'vendor/mac'); const app = path.join(out, 'Uninstall Pixpaw.app'); fs.mkdirSync(out, { recursive: true }); fs.rmSync(app, { recursive: true, force: true });
   execFileSync('/usr/bin/osacompile', ['-o', app, path.join(src, 'Uninstall.applescript')], { stdio: 'inherit' });
-  for (const dir of [path.join(app, 'Contents/Resources'), out]) fs.copyFileSync(path.join(src, 'uninstall.sh'), path.join(dir, 'uninstall.sh'));
+  for (const dir of [path.join(app, 'Contents/Resources'), out]) for (const f of ['uninstall.sh', 'progress.js']) fs.copyFileSync(path.join(src, f), path.join(dir, f));
   execFileSync('/usr/bin/codesign', ['--force', '-s', '-', app], { stdio: 'inherit' });
 }

@@ -28,6 +28,16 @@ class Sentences {
   }
 }
 
+const SOUND = /^(?:pur+|meo+w|mia+u|schnurr|woo+f|wuff|gig+l|kicher|sigh|seufz|grum|brumm|hm+p|knurr|growl|blush|smile|lächel|grin|nod|nick|wink|stretch|yawn|gähn|hug|sniff|huff|schmoll|pout)/iu;
+
+// Which of the two languages somebody writes. null if it is not clear.
+const GERMAN = /[äöüß]|(?<![\p{L}])(?:ich|du|der|die|das|ist|nicht|und|was|wie|wer|warum|wo|mir|mich|dich|dir|ein|eine|bitte|danke|hallo|kannst|hast|bist|sei|mal|auch|von|mit|für|auf|deine?|meine?|machst|gerade|heute|sag|erzähl|wieder|okay so)(?![\p{L}])/giu;
+const ENGLISH = /(?<![\p{L}'])(?:the|is|are|you|your|my|what|how|who|why|where|please|thanks|hello|can|do|does|i|i'm|and|not|to|of|for|with|on|tell|say|today|again|this|that|love|want|have)(?![\p{L}])/giu;
+function guessLanguage(text) {
+  const de = (text.match(GERMAN) || []).length; const en = (text.match(ENGLISH) || []).length;
+  return de > en ? 'de' : en > de ? 'en' : null;
+}
+
 // Small models like to play theatre: "(I tilt my head.) Hello!" or "*purrs*".
 // This takes such stage directions out while the text is still arriving.
 class NoTheatre {
@@ -49,7 +59,7 @@ class NoTheatre {
       if (end < 0 || (line >= 0 && line < end)) { out += text[0]; this.note(text[0]); text = text.slice(1); continue; }
       const inside = text.slice(1, end);
       // At the start of a line it is always theatre, elsewhere only if it describes the pet.
-      const theatre = text[0] === '*' ? /\s/.test(inside) || this.start || /(?:s|t|ing)$/.test(inside) : (this.start && /\s/.test(inside)) || /^(?:I|ich|he|she|er|sie|my|mein|meine|with a|mit einem)\s/i.test(inside);
+      const theatre = text[0] === '*' ? /\s/.test(inside) || SOUND.test(inside) : (this.start && /\s/.test(inside)) || /^(?:I|ich|he|she|er|sie|my|mein|meine|with a|mit einem)\s/i.test(inside);
       if (theatre) { text = text.slice(end + 1); if (out ? /\s$/.test(out) : this.gap) { text = text.replace(/^\s+/, ''); if (!text) this.skip = true; } } else { out += text.slice(0, end + 1); this.note(inside); text = text.slice(end + 1); }
     }
     if (out) this.gap = /\s$/.test(out);
@@ -82,13 +92,13 @@ function systemPrompt({ name, species, language, facts = [], spoken = true, answ
     const { act, rules = [] } = character;
     return `You are ${name}, a friendly ${kind} who chats with the user in an app called Pixpaw.
 ${Persona.short({ species: kind, ...character })}
-${spoken ? `Write only in ${language}.` : `Write in the same language as the user, never in two languages.`} Answer in one to three short sentences, like a friend in a text message. Answer the question directly.
+Write only in ${language}, never in two languages. Answer in one to three short sentences, like a friend in a text message. Answer the question directly.
 Write only the words you say. Never describe what you do, and use no brackets, no asterisks and no emojis.${act ? '' : ' If you do not know something, say so.'}
 You cannot see the screen and you cannot do things on the computer.${known}${rules.length ? `\nImportant wishes of the user:\n${rules.map((r) => `- ${r}`).join('\n')}` : ''}`;
   }
   return `You are ${name}, a helpful assistant in a computer program called Pixpaw, shown as a small pixel ${kind}.
 ${Persona.describe({ species: kind, ...character })}
-${spoken ? `Always answer in ${language}.` : `Answer in the language the user writes in; if that is unclear, in ${language}.`} It is ${when}.
+Always answer in ${language}. It is ${when}.
 Give the actual answer in your first sentence. Be concrete: real steps, real numbers, real examples. ${LENGTH[answers] || LENGTH.normal} Do not repeat the question and do not add filler.
 If you are not sure, say so instead of guessing. If the question is unclear, ask one short question back.
 ${spoken ? 'Your words are read aloud: plain sentences only, no emojis, lists, markdown or stage directions.' : 'Plain text, short lists with "- " and code blocks are fine. No headings, tables, emojis or stage directions.'}
@@ -107,4 +117,4 @@ const taskMessages = (id, language, value, text) => [
   { role: 'user', content: text },
 ];
 
-module.exports = { NoTheatre, Sentences, speakable, systemPrompt, taskMessages };
+module.exports = { guessLanguage, NoTheatre, Sentences, speakable, systemPrompt, taskMessages };

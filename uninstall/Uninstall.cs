@@ -53,12 +53,47 @@ static class Program {
     if (!yes && !Ask(out ollama, out pictures)) return 1;
     int wait = Array.IndexOf(args, "--wait"); int pid;
     if (wait >= 0 && wait + 1 < args.Length && int.TryParse(args[wait + 1], out pid)) { try { Process.GetProcessById(pid).WaitForExit(20000); } catch (ArgumentException) { } }
-    Remove(ollama, pictures);
-    if (!quiet) MessageBox.Show(Left.Count == 0 ? Say("Pixpaw ist vollständig gelöscht.", "Pixpaw is completely removed.") : Say("Pixpaw ist gelöscht. Das hier ließ sich nicht entfernen, du kannst es selbst löschen:\n\n", "Pixpaw is removed. These could not be deleted, you can remove them yourself:\n\n") + string.Join("\n", Left), "Pixpaw", MessageBoxButtons.OK, Left.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+    if (quiet) { Remove(ollama, pictures); } else ShowProgress(ollama, pictures, args.Contains("--auto"));
     // Delete this copy as soon as it has ended.
     if (Path.GetFileName(me).StartsWith("Pixpaw-Uninstall-") && me.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase))
       Process.Start(new ProcessStartInfo("cmd.exe", "/d /c ping -n 3 127.0.0.1 >nul & del /q \"" + me + "\"") { CreateNoWindow = true, UseShellExecute = false });
     return Left.Count;
+  }
+
+  // A window with a bar instead of just a busy mouse pointer.
+  static Form window; static ProgressBar bar; static Label step; static Button close; static bool finished;
+  static int barFrom = 0, barTo = 0;
+  static void ShowProgress(bool ollama, bool pictures, bool auto) {
+    window = new Form { Text = Say("Pixpaw löschen", "Remove Pixpaw"), ClientSize = new Size(460, 168), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, Font = new Font("Segoe UI", 10), BackColor = Color.White, TopMost = true };
+    var head = new Label { Text = Say("Pixpaw wird gelöscht …", "Removing Pixpaw …"), Font = new Font("Segoe UI", 14, FontStyle.Bold), Location = new Point(20, 16), Size = new Size(420, 30) };
+    bar = new ProgressBar { Location = new Point(22, 58), Size = new Size(416, 22), Maximum = 1000, Style = ProgressBarStyle.Continuous };
+    step = new Label { Location = new Point(20, 88), Size = new Size(420, 24), ForeColor = Color.DimGray, AutoEllipsis = true };
+    close = new Button { Text = "OK", Location = new Point(338, 122), Size = new Size(100, 32), FlatStyle = FlatStyle.Flat, Visible = false };
+    close.Click += delegate { window.Close(); };
+    window.Controls.AddRange(new Control[] { head, bar, step, close });
+    // Closing it half way would leave a mess behind.
+    window.FormClosing += delegate(object o, FormClosingEventArgs e) { if (!finished) e.Cancel = true; };
+    window.Shown += delegate {
+      window.Activate(); window.TopMost = false;
+      var work = new Thread(delegate() {
+        Remove(ollama, pictures); if (auto) Thread.Sleep(1500);
+        window.Invoke((MethodInvoker)delegate {
+          finished = true; bar.Value = bar.Maximum;
+          if (auto) { window.Close(); return; }
+          head.Text = Left.Count == 0 ? Say("Pixpaw ist vollständig gelöscht.", "Pixpaw is completely removed.") : Say("Pixpaw ist gelöscht, bis auf:", "Pixpaw is removed, except for:");
+          if (Left.Count == 0) step.Text = ""; else { int more = 22 * Left.Count; step.Height += more; step.AutoEllipsis = false; window.Height += more; close.Top += more; step.Text = string.Join("\n", Left) + "\n" + Say("Das kannst du selbst löschen.", "You can delete this yourself."); }
+          close.Visible = true; close.Focus();
+        });
+      });
+      work.IsBackground = true; work.Start();
+    };
+    Application.Run(window);
+  }
+  // The next part of the work: what it is, and how far the bar goes meanwhile.
+  static void Step(string de, string en, int until) { barFrom = barTo; barTo = until; Report(0, Say(de, en)); }
+  static void Report(double part, string text) {
+    if (window == null || window.IsDisposed) return;
+    window.BeginInvoke((MethodInvoker)delegate { int v = Math.Min(1000, (int)(10 * (barFrom + (barTo - barFrom) * part))); if (v > bar.Value) bar.Value = v; if (text != null) step.Text = text; });
   }
 
   static bool Ask(out bool ollama, out bool pictures) {
@@ -76,12 +111,14 @@ static class Program {
   }
 
   static void Remove(bool ollama, bool pictures) {
+    Step("Pixpaw wird beendet", "Closing Pixpaw", 5);
     Kill("Pixpaw");
     string dir = Path.Combine(Local, "Programs", "Ollama"); string exe = Path.Combine(dir, "ollama.exe");
-    if (!ollama) foreach (string model in Get("model")) DeleteModel(exe, model);
+    if (!ollama) { Step("KI-Modelle werden gelöscht", "Deleting the AI models", 35); foreach (string model in Get("model")) DeleteModel(exe, model); }
     KillIn(Data); // Piper and Whisper
     try { using (var run = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)) { if (run != null) foreach (string name in run.GetValueNames()) if (Convert.ToString(run.GetValue(name)).IndexOf("Pixpaw", StringComparison.OrdinalIgnoreCase) >= 0) run.DeleteValue(name, false); } } catch (UnauthorizedAccessException) { }
 
+    Step("Die App wird gelöscht", "Deleting the app", ollama ? 30 : 60);
     // The installed version has its own uninstaller, the portable one is a single file.
     string installed = Path.Combine(Local, "Programs", "pixpaw"); string un = Path.Combine(installed, "Uninstall Pixpaw.exe");
     if (File.Exists(un)) { Run(un, "/S _?=" + installed, 60000); DeleteDir(installed); }
@@ -97,12 +134,14 @@ static class Program {
     foreach (string d in Directory.GetDirectories(Local, "pixpaw*")) { string n = Path.GetFileName(d).ToLowerInvariant(); if (n == "pixpaw" || n == "pixpaw-updater") DeleteDir(d); }
 
     if (ollama) {
+      Step("Ollama wird entfernt", "Removing Ollama", 60);
       Kill("ollama app"); Kill("ollama"); Kill("llama-server");
       string off = Path.Combine(dir, "unins000.exe");
       if (File.Exists(off)) Run(off, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART", 180000);
       Kill("ollama app"); Kill("ollama");
-      DeleteDir(dir); DeleteDir(Path.Combine(Local, "Ollama")); DeleteDir(Path.Combine(Home, ".ollama"));
+      DeleteDir(dir); DeleteDir(Path.Combine(Local, "Ollama")); Step("KI-Modelle werden gelöscht", "Deleting the AI models", 78); DeleteDir(Path.Combine(Home, ".ollama"));
     }
+    Step("Stimmen, Chats und Einstellungen werden gelöscht", "Deleting voices, chats and settings", 100);
     if (pictures) DeleteDir(Pictures);
     DeleteDir(Data);
   }
@@ -125,7 +164,11 @@ static class Program {
   static void DeleteFile(string f) { for (int i = 0; i < 20; i++) { try { File.SetAttributes(f, FileAttributes.Normal); File.Delete(f); return; } catch (Exception) { Thread.Sleep(500); } } if (File.Exists(f)) Left.Add(f); }
   static void DeleteDir(string d) {
     for (int i = 0; i < 20 && Directory.Exists(d); i++) {
-      try { foreach (string f in Directory.GetFiles(d, "*", SearchOption.AllDirectories)) File.SetAttributes(f, FileAttributes.Normal); Directory.Delete(d, true); } catch (Exception) { Thread.Sleep(500); }
+      try {
+        string[] files = Directory.GetFiles(d, "*", SearchOption.AllDirectories);
+        for (int n = 0; n < files.Length; n++) { File.SetAttributes(files[n], FileAttributes.Normal); File.Delete(files[n]); if (n % 8 == 0) Report((double)n / files.Length, null); }
+        Directory.Delete(d, true);
+      } catch (Exception) { Thread.Sleep(500); }
     }
     if (Directory.Exists(d)) Left.Add(d);
   }

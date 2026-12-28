@@ -25,11 +25,11 @@ function start(dir, { ollama, pictures }) {
   const args = ['--wait', String(process.pid), ...(ollama ? ['--ollama'] : []), ...(pictures ? ['--pictures'] : [])];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pixpaw-uninstall-'));
   if (MAC) {
-    const file = path.join(tmp, 'uninstall.sh'); fs.copyFileSync(bundled('uninstall.sh'), file);
-    spawn('/bin/bash', [file, ...args], { cwd: '/', detached: true, stdio: 'ignore' }).unref();
+    const file = path.join(tmp, 'uninstall.sh'); fs.copyFileSync(bundled('uninstall.sh'), file); fs.copyFileSync(bundled('progress.js'), path.join(tmp, 'progress.js'));
+    spawn('/bin/bash', [file, '--window', ...args], { cwd: '/', detached: true, stdio: 'ignore' }).unref();
   } else {
     const file = path.join(tmp, 'Pixpaw-Uninstall-app.exe'); fs.copyFileSync(bundled(NAME), file);
-    spawn(file, ['--yes', ...args, ...(process.env.PIXPAW_QUIET ? ['--quiet'] : [])], { cwd: os.tmpdir(), detached: true, stdio: 'ignore' }).unref();
+    spawn(file, ['--yes', ...args, ...(process.env.PIXPAW_QUIET ? ['--auto'] : [])], { cwd: os.tmpdir(), detached: true, stdio: 'ignore' }).unref();
   }
 }
 module.exports = { note, place, start, available: () => fs.existsSync(bundled(MAC ? 'uninstall.sh' : NAME)) };
