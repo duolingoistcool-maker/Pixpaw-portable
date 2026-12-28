@@ -1008,7 +1008,7 @@ app.whenReady().then(() => {
     const ok = permission === 'media' && !(details.mediaTypes || []).includes('video');
     if (ok && MAC) systemPreferences.askForMediaAccess('microphone').then(done, () => done(false)); else done(ok);
   });
-  // Pixpaw never records or captures the screen, whatever a page asks for.
+  // No page may ever record the screen.
   session.defaultSession.setDisplayMediaRequestHandler((_req, done) => done({}));
   applyHotkey();
   wire();
