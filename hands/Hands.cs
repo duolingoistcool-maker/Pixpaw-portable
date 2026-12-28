@@ -88,6 +88,8 @@ static class Hands {
         if (role == "image" && !invoke) continue;
         // The page of an editor such as Notepad is a place to write, a web page is not.
         if (role == "document" && (c.ClassName.StartsWith("RichEdit") || c.ClassName == "Edit" || c.ClassName == "Scintilla" || (c.IsKeyboardFocusable && false.Equals(e.GetCachedPropertyValue(ValuePattern.IsReadOnlyProperty, true))))) role = "field";
+        // A search box with suggestions is a list you can write in.
+        if (role == "list" && c.IsKeyboardFocusable && false.Equals(e.GetCachedPropertyValue(ValuePattern.IsReadOnlyProperty, true)) && c.ClassName != "ComboBox") role = "field";
         if (name == "" && role != "field") continue;
         string value = ""; if (!c.IsPassword && (role == "field" || role == "list" || role == "slider")) value = Cut(e.GetCachedPropertyValue(ValuePattern.ValueProperty) as string, 200);
         object t = e.GetCachedPropertyValue(TogglePattern.ToggleStateProperty, true), s = e.GetCachedPropertyValue(SelectionItemPattern.IsSelectedProperty, true);

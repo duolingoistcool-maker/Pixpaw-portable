@@ -316,7 +316,7 @@ test('clicks by name, asks before risky things and stays away from passwords and
 });
 test('works on a task step by step and notices when nothing changes', async () => {
   const plan = [{ action: 'press', n: 0 }, { action: 'write', n: 1, text: 'cats' }, { action: 'done', n: -1, text: 'Searched for cats.' }]; const prompts = [];
-  let s = stage([{ elements: [{ name: 'Search' }] }, { elements: [{ name: 'Search' }, { role: 'field', name: 'Box' }] }, { elements: [{ name: 'Results for cats' }] }], { think: async (m) => { prompts.push(m[1].content); return { why: '', text: '', ...plan.shift() }; } });
+  let s = stage([{ elements: [{ name: 'Search' }] }, { elements: [{ name: 'Search' }, { role: 'field', name: 'Box' }] }, { elements: [{ name: 'Results for cats' }] }], { think: async (m, schema) => { if (schema.properties.finished) return { missing: '', finished: true }; prompts.push(m[1].content); return { why: '', text: '', ...plan.shift() }; } });
   assert.equal(await s.agent.solve('search for cats'), 'Searched for cats.'); assert.deepEqual(s.log, ['press Search', 'write Box "cats"']); assert.match(prompts[1], /1\. pressed button "Search"\n/);
   s = stage([{ elements: [{ name: 'A' }] }], { think: async () => ({ why: '', action: 'press', n: 0, text: '' }) }); await assert.rejects(s.agent.solve('x'), /stuck/); assert.ok(s.log.length <= 4);
 });
