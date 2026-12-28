@@ -208,14 +208,16 @@ test('digit sums are calculated, not guessed', () => {
 test('says what it did', () => {
   assert.equal(done({ id: 'app', label: 'chrome' }, 'en'), 'Opened Chrome'); assert.equal(done({ id: 'site', value: 'roblox.com' }, 'de'), 'roblox.com im Browser geöffnet');
   assert.equal(done({ id: 'clock' }, 'en'), null);
-  const silent = ['timers', 'notes', 'memories', 'clock', 'date', 'calc', 'load', 'hungry', 'disk', 'power', 'uptime', 'coin', 'dice', 'digitSum', 'help', 'noScreen', 'petKind', 'petPattern', 'trick', 'nap'];
+  const silent = ['timers', 'notes', 'memories', 'clock', 'date', 'calc', 'load', 'hungry', 'disk', 'power', 'uptime', 'coin', 'dice', 'digitSum', 'help', 'noScreen', 'click', 'typeText', 'scrollPage', 'petKind', 'petPattern', 'trick', 'nap'];
   for (const id of Object.keys(C)) assert.equal(Boolean(done({ id, value: 'x', label: 'x', seconds: 60, at: 'YouTube' }, 'en')), !silent.includes(id), id);
 });
 
-test('has no way to see the screen', () => {
-  for (const s of ['take a screenshot', 'mach einen screenshot', 'was siehst du auf meinem bildschirm', 'was ist auf meinem Bildschirm?', 'what do you see on my screen?', 'öffne das snipping tool']) assert.equal(parse(s, { apps }).id, 'noScreen', s);
+test('looks at the screen only during a task', () => {
+  for (const s of ['take a screenshot', 'mach einen screenshot', 'was ist auf meinem Bildschirm?', 'what do you see on my screen?']) assert.equal(parse(s, { apps }).id, 'noScreen', s);
   const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(path.join(d, f.name)) : /\.js$/.test(f.name) ? [path.join(d, f.name)] : []));
-  for (const f of files(path.join(__dirname, '../src'))) assert.ok(!/desktopCapturer|capturePage|screencapture|ms-screenclip|getDisplayMedia/.test(fs.readFileSync(f, 'utf8')), f);
+  // One single place takes a picture, and it refuses without a running task.
+  for (const f of files(path.join(__dirname, '../src'))) if (path.basename(f) !== 'eyes.js') assert.ok(!/desktopCapturer|capturePage|screencapture|getDisplayMedia/.test(fs.readFileSync(f, 'utf8')), f);
+  assert.match(fs.readFileSync(path.join(__dirname, '../src/lib/eyes.js'), 'utf8'), /if \(!task \|\| !task\.alive\) throw/);
 });
 
 test('keeps chats, forgets them when asked and never saves twice', () => {
@@ -279,4 +281,55 @@ test('writes down what has to be removed later', () => {
   note(dir, { ui: 'de', model: 'gemma3:1b', pulled: ['gemma3:1b', 'qwen3.5:0.8b'], ollamaOurs: true });
   const lines = fs.readFileSync(path.join(dir, 'install.txt'), 'utf8').trim().split('\n');
   assert.deepEqual(lines.slice(1), ['lang=de', 'ollama=ours', 'model=gemma3:1b', 'model=qwen3.5:0.8b']);
+});
+
+/* ---- the hands ---- */
+const { Agent, best, risky, forbidden } = require('../src/lib/agent');
+test('understands tasks for the screen, and leaves conversation alone', () => {
+  const id = (s) => { const c = parseAll(s, { apps, name: 'Mochi' }); return c.length ? c[0].id : null; };
+  for (const [s, w] of [['hilf mir mal das youtube-video abzuspielen', 'ytPlay'], ['Hilf mir mal, das YouTube-Video abzuspielen', 'ytPlay'], ['play this video', 'ytPlay'], ['uploade mein neues Video auf YouTube', 'ytUpload'], ['Upload my new video to YouTube', 'ytUpload'], ['klick auf Abonnieren', 'click'], ['click the subscribe button', 'click'], ['schreib Katzenvideos in das Suchfeld', 'typeText'], ['tippe hallo', 'typeText'], ['scroll runter', 'scrollPage'], ['hilf mir im browser den dunkelmodus einzustellen', 'task'], ['spiel lofi', 'play']]) assert.equal(id(s), w, s);
+  for (const s of ['hilf mir bei mathe', 'help me write a letter', 'schreib ein Gedicht über Katzen', 'lade das video herunter', 'drück mich']) assert.equal(id(s), null, s);
+});
+
+// A make-believe window and a model with prepared answers.
+function stage(screens, extra = {}) {
+  const log = []; let at = 0;
+  const tools = {
+    see: async () => { const s = screens[Math.min(at, screens.length - 1)]; return { window: { title: 'Test', app: 'chrome', ...(s.window || {}) }, elements: s.elements.map((e, n) => ({ n, role: 'button', name: '', value: '', id: '', x: 10, y: 10 * n, w: 50, h: 20, ...e })) }; },
+    act: async (what, more) => { const e = more && more.n !== undefined ? screens[Math.min(at, screens.length - 1)].elements[more.n] : null; log.push(`${what} ${e ? e.name : ''}${more && more.text ? ` "${more.text}"` : ''}`.trim()); if (['press', 'write', 'key'].includes(what)) at++; return []; },
+    think: async () => ({ why: '', action: 'done', n: -1, text: 'ok' }), find: async () => null, confirm: async (t) => { log.push(`ask ${t}`); return true; }, question: async () => 'yes', note: () => {}, aim: async () => {}, open: async (w) => { log.push(`open ${w}`); return true; }, alive: () => true, ...extra,
+  };
+  return { agent: new Agent(tools, (k, v = {}) => `${k}${v.v ? `:${v.v}` : ''}`), log };
+}
+test('clicks by name, asks before risky things and stays away from passwords and money', async () => {
+  let s = stage([{ elements: [{ name: 'Like' }, { name: 'Subscribe' }] }]); await s.agent.click('like'); assert.deepEqual(s.log, ['press Like']);
+  s = stage([{ elements: [{ name: 'Like' }, { name: 'Subscribe' }] }]); await s.agent.click('subscribe'); assert.deepEqual(s.log, ['ask pressSure:Subscribe', 'press Subscribe']);
+  s = stage([{ elements: [{ name: 'Delete' }] }], { confirm: async () => false }); await assert.rejects(s.agent.click('delete'), /denied/); assert.deepEqual(s.log, []);
+  s = stage([{ window: { title: 'PayPal' }, elements: [{ name: 'Next' }] }]); await assert.rejects(s.agent.click('next'), /forbidden/);
+  s = stage([{ elements: [{ role: 'field', name: 'Password', password: true }] }]); await assert.rejects(s.agent.type('x', 'password'), /notFound/); assert.deepEqual(s.log, []);
+  s = stage([{ elements: [{ name: 'Next' }] }], { alive: () => false }); await assert.rejects(s.agent.click('next'), /stopped/);
+  for (const n of ['Jetzt kaufen', 'Send', 'Veröffentlichen', 'Löschen', 'Sign in', 'Installieren']) assert.ok(risky({ role: 'button', name: n }), n);
+  for (const n of ['Next', 'Play', 'Weiter', 'Dunkles Design']) assert.ok(!risky({ role: 'button', name: n }), n);
+  assert.ok(forbidden({ app: 'KeePassXC', title: 'x' })); assert.equal(best([{ role: 'button', name: 'Cancel' }], 'play'), null);
+});
+test('works on a task step by step and notices when nothing changes', async () => {
+  const plan = [{ action: 'press', n: 0 }, { action: 'write', n: 1, text: 'cats' }, { action: 'done', n: -1, text: 'Searched for cats.' }]; const prompts = [];
+  let s = stage([{ elements: [{ name: 'Search' }] }, { elements: [{ name: 'Search' }, { role: 'field', name: 'Box' }] }, { elements: [{ name: 'Results for cats' }] }], { think: async (m) => { prompts.push(m[1].content); return { why: '', text: '', ...plan.shift() }; } });
+  assert.equal(await s.agent.solve('search for cats'), 'Searched for cats.'); assert.deepEqual(s.log, ['press Search', 'write Box "cats"']); assert.match(prompts[1], /1\. pressed button "Search"\n/);
+  s = stage([{ elements: [{ name: 'A' }] }], { think: async () => ({ why: '', action: 'press', n: 0, text: '' }) }); await assert.rejects(s.agent.solve('x'), /stuck/); assert.ok(s.log.length <= 4);
+});
+test('uploads to YouTube, and only finishes after a last yes', async () => {
+  const pages = (de) => [
+    { elements: [{ name: de ? 'Dateien auswählen' : 'Select files' }] }, { elements: [{ role: 'field', name: de ? 'Dateiname:' : 'File name:', id: '1148' }] },
+    { elements: [{ role: 'field', name: de ? 'Titel hinzufügen, der dein Video beschreibt' : 'Add a title that describes your video' }] },
+    { elements: [{ role: 'option', name: de ? 'Ja, es ist speziell für Kinder' : "Yes, it's made for kids" }, { role: 'option', name: de ? 'Nein, es ist nicht speziell für Kinder' : "No, it's not made for kids" }, { name: de ? 'Weiter' : 'Next' }] },
+    { elements: [{ name: de ? 'Weiter' : 'Next' }] }, { elements: [{ name: de ? 'Weiter' : 'Next' }] },
+    { elements: [{ role: 'option', name: de ? 'Privat' : 'Private' }, { role: 'option', name: de ? 'Öffentlich' : 'Public' }] }, { elements: [{ role: 'option', name: de ? 'Privat' : 'Private' }, { name: de ? 'Speichern' : 'Save' }] }, { elements: [{ role: 'text', name: de ? 'Video gespeichert' : 'Video saved' }] }];
+  const job = { file: { path: 'C:\\v\\cat.mp4', name: 'cat.mp4' }, title: 'My cat', kids: false, visibility: 'private' };
+  for (const de of [false, true]) {
+    const s = stage(pages(de)); await s.agent.uploadVideo(job);
+    assert.deepEqual(s.log.filter((x) => !x.startsWith('scroll')), ['open upload', `press ${pages(de)[0].elements[0].name}`, `write ${pages(de)[1].elements[0].name} "C:\\v\\cat.mp4"`, `write ${pages(de)[2].elements[0].name} "My cat"`, `press ${pages(de)[3].elements[1].name}`, `press ${de ? 'Weiter' : 'Next'}`, `press ${de ? 'Weiter' : 'Next'}`, `press ${de ? 'Privat' : 'Private'}`, 'ask upSure', `press ${de ? 'Speichern' : 'Save'}`]);
+  }
+  const no = stage(pages(false), { confirm: async () => false }); await assert.rejects(no.agent.uploadVideo(job), /denied/); assert.ok(!no.log.includes('press Save'));
+  const login = stage([{ window: { title: 'Sign in - Google Accounts' }, elements: [{ role: 'field', name: 'Email' }] }]); await assert.rejects(login.agent.uploadVideo(job), /signIn/);
 });

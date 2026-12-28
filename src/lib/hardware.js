@@ -59,14 +59,19 @@ function recommend({ gpu, ramGB }) {
 const VISION = [
   { id: 'qwen3.5:0.8b', sizeGB: 1.3, needs: 2, thinks: true },
   { id: 'qwen3.5:2b', sizeGB: 2.7, needs: 3.6, thinks: true },
-  { id: 'gemma3:4b', sizeGB: 3.4, needs: 4.8 },
+  { id: 'qwen3.5:4b', sizeGB: 3.4, needs: 4.6, thinks: true },
+  { id: 'qwen3.5:9b', sizeGB: 6.6, needs: 9, thinks: true },
 ];
 function recommendVision({ gpu, ramGB }) {
   const room = gpu && gpu.vramGB >= 2 ? gpu.vramGB : ramGB / 4;
   return VISION.filter((m) => m.needs <= room).pop() || VISION[0];
 }
 
+// The brain for tasks on the screen: it must follow steps, and it should see.
+const TASK = [{ id: 'qwen3.5:9b', sizeGB: 6.6, needs: 9 }, { id: 'qwen3.5:4b', sizeGB: 3.4, needs: 4.6 }, { id: 'qwen3.5:2b', sizeGB: 2.7, needs: 0 }];
+const recommendTask = ({ gpu, ramGB }) => { const room = gpu && gpu.vramGB >= 2 ? gpu.vramGB : ramGB / 3; return TASK.find((m) => m.needs <= room) || TASK[2]; };
+
 // Very small models need shorter instructions.
 const isSmall = (model) => /(?:^|[:_-])e?(?:0\.\d+|1(?:\.\d+)?|2(?:\.\d+)?)b(?![a-z\d])|\d{3}m(?![a-z\d])|tinyllama|smollm/i.test(String(model || ''));
 
-module.exports = { isSmall, recommendVision, VISION, detect, recommend, parseNvidia, MODELS };
+module.exports = { TASK, recommendTask, isSmall, recommendVision, VISION, detect, recommend, parseNvidia, MODELS };

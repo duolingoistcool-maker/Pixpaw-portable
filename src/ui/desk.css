@@ -1,0 +1,18 @@
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: transparent; user-select: none; }
+body, button, input { font: 21px/1.18 Pixel, "Segoe UI", sans-serif; color: #2a2233; }
+button { cursor: pointer; } canvas { image-rendering: pixelated; } svg { fill: currentColor; display: block; width: 24px; height: 24px; }
+#chat { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 8px 8px 6px; }
+#bubble, #card { width: max-content; max-width: 360px; background: #fff; border: 3px solid #2a2233; border-radius: 7px; padding: 9px 14px; margin-bottom: 10px; box-shadow: 0 4px 0 #2a223333; min-height: 0; overflow: auto; }
+#text { overflow-wrap: anywhere; white-space: pre-wrap; } #lines { color: #5f566c; font-size: 19px; } #lines p { display: flex; gap: 7px; align-items: flex-start; padding: 1px 0; overflow-wrap: anywhere; } #lines svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: #3d7f8a; } #lines .bad, #lines .bad svg { color: #c73a55; } #lines:not(:empty) + #text:not(:empty) { margin-top: 5px; }
+#card { width: 360px; background: #fff3d1; flex: none; } #card.danger { background: #ffe3e3; } #card.personal { background: #e0edff; } #card.question { background: #fff; }
+#cardList { list-style: none; padding: 0; margin: 3px 0 0; max-height: 150px; overflow-y: auto; } #cardList li { font-size: 24px; line-height: 1.12; overflow-wrap: anywhere; } #cardList small { display: block; font-size: 18px; color: #5f566c; white-space: pre-wrap; } #cardList .leak { color: #b02a40; }
+#cardButtons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; } #card button { border: 2px solid #2a2233; border-radius: 5px; background: #fff; padding: 4px 12px; } #card button.main { background: #ffb84d; } #card button.plain { border-color: transparent; background: none; text-decoration: underline; } #card button:hover { filter: brightness(.95); }
+#own { display: flex; gap: 8px; margin-top: 9px; } #own input { flex: 1; min-width: 0; border: 2px solid #2a2233; border-radius: 5px; padding: 4px 9px; }
+#pet { position: relative; width: 128px; height: 120px; flex: none; margin-bottom: 8px; } #body { display: block; position: relative; z-index: 1; transform-origin: 50% 100%; }
+#fx { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2; pointer-events: none; } #shadow { position: absolute; left: 27%; bottom: -4px; width: 46%; height: 8px; border-radius: 50%; background: #1a1524; opacity: .22; }
+#bar { width: 360px; height: 46px; flex: none; display: flex; align-items: center; gap: 2px; background: #fff; border: 3px solid #2a2233; border-radius: 7px; padding: 3px; }
+#input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0 6px; } #bar button { border: 2px solid transparent; border-radius: 5px; background: none; padding: 4px; } #bar button:hover { background: #cfe6e4; } #bar #send { background: #ffb84d; border-color: #2a2233; } #bar #hand.on { background: #cfe6e4; border-color: #2a2233; } #mic.on { background: #ef6f7f; color: #fff; }
+#meter { width: 60px; height: 10px; border: 2px solid #2a2233; border-radius: 3px; overflow: hidden; } #meter i { display: block; height: 100%; width: 0; background: #59b36a; }
+:focus-visible { outline: 3px solid #2a2233; outline-offset: 1px; } #input:focus-visible { outline: 0; }

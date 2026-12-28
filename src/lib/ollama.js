@@ -150,6 +150,14 @@ class Ollama {
     }
   }
 
+  // One decision in a fixed form, for tasks on the screen.
+  async decide(model, messages, schema, signal, images) {
+    const list = images ? [...messages.slice(0, -1), { ...messages[messages.length - 1], images }] : messages;
+    const res = await fetch(this.base + '/api/chat', { method: 'POST', signal: AbortSignal.any([AbortSignal.timeout(180000), ...(signal ? [signal] : [])]), body: JSON.stringify({ ...this.options(model), stream: false, format: schema, messages: list, options: { num_ctx: 8192, num_predict: 220, temperature: 0.1 } }) });
+    const msg = await res.json(); if (msg.error) throw new Error(`Ollama: ${msg.error}`);
+    return JSON.parse(msg.message.content);
+  }
+
   // Asks the model which of the known commands was meant.
   async pick(model, text, choices) {
     const system = `Decide which computer command the user wants. Commands: ${choices.join(', ')}. "value" is the name, number or text the command needs. Use "none" for questions and small talk.

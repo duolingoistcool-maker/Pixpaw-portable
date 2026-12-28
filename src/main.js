@@ -4,7 +4,7 @@ const os = require('os');
 const { app, systemPreferences, BrowserWindow, Tray, Menu, Notification, clipboard, dialog, ipcMain, globalShortcut, nativeImage, screen, session, shell } = require('electron');
 const { Store, upgrade } = require('./lib/store');
 const { Chats } = require('./lib/chats');
-const { detect, isSmall, recommend, recommendVision } = require('./lib/hardware');
+const { detect, isSmall, recommend, recommendTask, recommendVision, TASK } = require('./lib/hardware');
 const Mood = require('./lib/mood');
 const Persona = require('./lib/persona');
 const Privacy = require('./lib/privacy');
@@ -17,6 +17,9 @@ const Actions = require('./lib/actions');
 const Mac = require('./lib/mac');
 const Uninstall = require('./lib/uninstall');
 const Update = require('./lib/update');
+const { Hands } = require('./lib/hands');
+const { Agent, Stop } = require('./lib/agent');
+const Eyes = require('./lib/eyes');
 const MAC = process.platform === 'darwin';
 const I18n = require('./ui/i18n');
 
@@ -30,7 +33,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 app.setAppUserModelId('app.pixpaw.pet');
 
 let store; let chats; let ollama; let piper; let whisper; let t;
-let win = null; let legalWin = null; let tray = null; let loaded = false; let quitting = false;
+let win = null; let desk = null; let guide = null; let talker = null; let legalWin = null; let tray = null; let loaded = false; let quitting = false;
 let voices = null; let hardware = null;
 let history = []; let running = null; let hotkeyOk = false;
 let pending = null; let powerTimer = null; let apps = null; let photo = null; let hearing = null;
@@ -40,14 +43,19 @@ let lastRequest = null; let lastAnswer = ''; let lastApp = null;
 let acting = null; let actingFrom = 0;
 let writes = null; // the language of the last message, if it is clear
 // Change this when the text in ui/welcome.html changes: everybody is asked again.
-const TERMS = '2026-12-28-window';
+const TERMS = '2026-12-28-hands';
 const accepted = () => store.data.accepted === TERMS;
 
 const state = () => ({
-  ...store.data, acting, favouritesNow: Persona.favourites(store.data.species, {}, ownLang()), traitsNow: Persona.traits(store.data.species, store.data.traits), hearing, uiLang: store.data.ui, installed: piper.installed(), micReady: whisper.ready(), version: app.getVersion(), mac: MAC,
+  ...store.data, acting, favouritesNow: Persona.favourites(store.data.species, {}, ownLang()), traitsNow: Persona.traits(store.data.species, store.data.traits), hearing, uiLang: store.data.ui, installed: piper.installed(), micReady: whisper.ready(), version: app.getVersion(), mac: MAC, hands: Hands.available(), busyTask: Boolean(task),
   hotkey: hotkeyOk ? (store.data.ui === 'de' ? `${MAC ? 'Control' : 'Strg'}+Umschalt+Leertaste` : `${MAC ? 'Control' : 'Ctrl'}+Shift+Space`) : null,
 });
-const tell = (...args) => { if (win && !win.isDestroyed()) win.webContents.send(...args); };
+// Answers go to the window that asked, everything else to both.
+const tell = (name, ...args) => {
+  const both = [desk, win].filter((w) => w && !w.isDestroyed()).map((w) => w.webContents);
+  const to = ['reply', 'confirm'].includes(name) ? [both.find((w) => w === talker) || both[0]] : both;
+  for (const w of to) if (w) w.send(name, ...args);
+};
 const broadcast = () => { tell('state', state()); buildMenus(); };
 const tellChats = () => tell('chats', { list: chats.list(), current: chats.current });
 
@@ -69,9 +77,8 @@ function openWindow() {
   if (store.data.window && store.data.window.max) win.maximize();
   win.once('ready-to-show', () => win.show());
   win.on('close', closing);
-  win.on('closed', () => { win = null; loaded = false; });
+  win.on('closed', () => { win = null; });
   win.on('focus', () => win.flashFrame(false));
-  win.webContents.on('did-start-loading', () => { loaded = false; });
   win.webContents.on('context-menu', (_e, p) => {
     const items = [];
     if (p.isEditable) items.push({ role: 'cut', label: t('cut'), enabled: p.editFlags.canCut }, { role: 'copy', label: t('copy'), enabled: p.editFlags.canCopy }, { role: 'paste', label: t('paste'), enabled: p.editFlags.canPaste }, { type: 'separator' }, { role: 'selectAll', label: t('selectAll') });
@@ -88,10 +95,8 @@ function loadPage() {
 function closing(e) {
   const b = win.getNormalBounds(); store.set({ window: { ...b, max: win.isMaximized() } });
   if (quitting) return;
-  if (store.data.background && store.data.ready && accepted()) { e.preventDefault(); stopTalking(); win.hide(); return; }
-  // Closing the window really ends Pixpaw. Timers would not ring any more.
-  const n = store.data.reminders.length;
-  if (n && dialog.showMessageBoxSync(win, { type: 'question', title: 'Pixpaw', message: t('closeTimers', { n }), detail: t('closeTimersText'), buttons: [t('closeStay'), t('quit')], defaultId: 0, cancelId: 0 }) === 0) { e.preventDefault(); return; }
+  // The pet stays on the desktop. "Quit" is in its menu and next to the clock.
+  if (store.data.ready && accepted()) { e.preventDefault(); if (talker === win.webContents) stopTalking(); win.hide(); return; }
   quitting = true; app.quit();
 }
 // view: chat, notes, commands or settings
@@ -136,14 +141,154 @@ function buildMenus() {
     { label: t('menuFile'), submenu: [item('newChat', () => { newChat(); show('chat'); }, { accelerator: 'CmdOrCtrl+N' }), item('export', () => exportChat().catch(console.error), { enabled: Boolean(ready && chats.current), accelerator: 'CmdOrCtrl+S' }), ...(MAC ? [line, { role: 'close', label: t('closeWindow') }] : [line, settings, line, { label: t('quitApp'), accelerator: 'Ctrl+Q', click: () => app.quit() }])] },
     { label: t('menuEdit'), submenu: [['undo', 'undo'], ['redo', 'redo'], null, ['cut', 'cut'], ['copy', 'copy'], ['paste', 'paste'], ['selectAll', 'selectAll']].map((r) => (r ? { role: r[0], label: t(r[1]) } : line)) },
     { label: t('menuView'), submenu: [item('viewChat', () => show('chat'), { accelerator: 'CmdOrCtrl+1' }), item('viewNotes', () => show('notes'), { accelerator: 'CmdOrCtrl+2' }), item('viewCommands', () => show('commands'), { accelerator: 'CmdOrCtrl+3' }), line, { role: 'zoomIn', label: t('zoomIn') }, { role: 'zoomOut', label: t('zoomOut') }, { role: 'resetZoom', label: t('zoomReset') }, line, { role: 'togglefullscreen', label: t('fullscreen') }] },
-    { label: t('menuTalk'), submenu: [item('micButton', () => { show('chat'); tell('talk-key'); }, { accelerator: 'CmdOrCtrl+M' }), item('stopTalk', () => stopTalking()), line, item('mute', (i) => { store.set({ muted: i.checked }); broadcast(); }, { type: 'checkbox', checked: store.data.muted })] },
+    { label: t('menuTalk'), submenu: [item('micButton', () => { show('chat'); win.webContents.send('talk-key'); }, { accelerator: 'CmdOrCtrl+M' }), item('stopTalk', () => stopTalking()), line, item('mute', (i) => { store.set({ muted: i.checked }); broadcast(); }, { type: 'checkbox', checked: store.data.muted })] },
     { label: t('menuHelp'), role: 'help', submenu: [item('viewCommands', () => show('commands')), { label: t('tutorial'), click: () => shell.openExternal(`${REPO}/blob/main/docs/TUTORIAL${store.data.ui === 'de' ? '.de' : ''}.md`) }, { label: t('report'), click: () => shell.openExternal(`${REPO}/issues`) }, line, { label: t('updateCheck'), enabled: on, click: updateDialog }, { label: t('legal'), click: openLegal }, item('removeMenu', () => show('settings', 'remove')), ...(MAC ? [] : [line, { label: t('about'), click: about }])] },
   ]));
-  // An icon next to the clock only if the user lets Pixpaw run in the background.
-  if (store.data.background && ready) {
+  if (ready) {
     if (!tray) { tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: MAC ? 18 : 32, height: MAC ? 18 : 32 })); tray.setToolTip('Pixpaw'); tray.on('click', openWindow); }
-    tray.setContextMenu(Menu.buildFromTemplate([{ label: t('openApp'), click: openWindow }, settings, line, { label: t('quitApp'), click: () => app.quit() }]));
+    tray.setContextMenu(petMenu());
   } else if (tray) { tray.destroy(); tray = null; }
+}
+
+/* ---- the pet on the desktop ---- */
+const DESK = { width: 400, height: 500 };
+function openDesk() {
+  if (desk || !store.data.ready || !accepted()) return;
+  const area = screen.getPrimaryDisplay().workArea; const old = store.data.deskAt;
+  const home = old ? screen.getDisplayMatching({ ...DESK, ...old }).workArea : area;
+  const at = old && old.x > home.x - 200 && old.x < home.x + home.width - 200 && old.y > home.y - 200 && old.y <= home.y + home.height - DESK.height + 60 ? old : { x: area.x + area.width - DESK.width - 10, y: area.y + area.height - DESK.height };
+  desk = new BrowserWindow({ ...DESK, ...at, transparent: true, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, alwaysOnTop: true, skipTaskbar: true, hasShadow: false, show: false, title: 'Pixpaw', icon: ICON, webPreferences: { ...webPreferences(), backgroundThrottling: false } });
+  desk.setAlwaysOnTop(true, 'floating');
+  if (MAC) desk.setVisibleOnAllWorkspaces(true, { skipTransformProcessType: true });
+  desk.setContentProtection(true); // it does not have to see itself
+  desk.setIgnoreMouseEvents(true, { forward: true });
+  desk.loadFile(path.join(__dirname, 'ui/desk.html'));
+  desk.once('ready-to-show', () => desk && desk.showInactive());
+  desk.on('closed', () => { desk = null; });
+  planWalk();
+}
+const petMenu = () => Menu.buildFromTemplate([
+  { label: t('openApp2'), click: openWindow }, { label: t('viewNotes'), click: () => show('notes') }, { label: t('settings'), click: () => show('settings') }, { type: 'separator' },
+  { label: t('walk', { name: store.data.name }), type: 'checkbox', checked: store.data.walk, click: (i) => change({ walk: i.checked }) },
+  { label: t('mute'), type: 'checkbox', checked: store.data.muted, click: (i) => change({ muted: i.checked }) }, { type: 'separator' },
+  ...(task ? [{ label: t('stopTalk'), click: () => stopTask() }] : []), { label: t('quitApp'), click: () => app.quit() },
+]);
+// Now and then it takes a few steps along the screen, without a word.
+let walkTimer = null; let walking = null; let deskBusy = false; let dragTimer = null;
+function planWalk() { clearTimeout(walkTimer); walkTimer = setTimeout(walk, 40000 + Math.random() * 80000); }
+function stopWalk() { if (walking) { clearInterval(walking); walking = null; if (desk) desk.webContents.send('walk', 0); } }
+function walk() {
+  planWalk();
+  if (!desk || !desk.isVisible() || !store.data.walk || deskBusy || walking || task || (running && !running.over) || pending) return;
+  const b = desk.getBounds(); const area = screen.getDisplayMatching(b).workArea; const middle = b.x + b.width / 2;
+  const to = Math.max(area.x + 90, Math.min(area.x + area.width - 90, middle + (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 320)));
+  const dir = Math.sign(to - middle); if (Math.abs(to - middle) < 60) return;
+  let x = b.x; desk.webContents.send('walk', dir);
+  walking = setInterval(() => {
+    if (!desk || deskBusy || (x - b.x) * dir >= Math.abs(to - middle)) { stopWalk(); if (desk) saveDesk(); return; }
+    x += dir * 2; desk.setBounds({ x: Math.round(x), y: b.y, ...DESK });
+  }, 33);
+}
+function saveDesk() { const { x, y } = desk.getBounds(); store.set({ deskAt: { x, y } }); }
+
+/* ---- tasks on the screen ---- */
+let task = null; const hands = new Hands();
+function openGuide(display) {
+  guide = new BrowserWindow({ ...display.bounds, transparent: true, frame: false, resizable: false, focusable: false, alwaysOnTop: true, skipTaskbar: true, hasShadow: false, show: false, title: 'Pixpaw', webPreferences: { ...webPreferences(), backgroundThrottling: false } });
+  guide.setAlwaysOnTop(true, 'screen-saver'); guide.setIgnoreMouseEvents(true); guide.setContentProtection(true);
+  guide.setBounds(display.bounds);
+  guide.loadFile(path.join(__dirname, 'ui/guide.html'), { query: { text: t('watching', { name: store.data.name }) } });
+  guide.once('ready-to-show', () => guide && guide.showInactive());
+  guide.on('closed', () => { guide = null; });
+}
+function stopTask() { if (!task) return; task.alive = false; if (task.ask) task.ask.resolve(null); hands.stop(); if (task.reply) task.reply.job.abort(); endTask(); tell('hush'); }
+function endTask() { if (task) task.alive = false; task = null; globalShortcut.unregister('Escape'); hands.stop(); if (guide) guide.destroy(); guide = null; tell('ask', null); broadcast(); }
+// Asks in the bubble of the pet while a task is running.
+function askUser(ask) {
+  return new Promise((resolve) => {
+    if (!task || !task.alive) { resolve(null); return; }
+    const key = `${Date.now()}-${Math.random()}`; task.ask = { key, resolve };
+    tell('ask', { key, ...ask });
+  }).finally(() => { if (task) task.ask = null; });
+}
+async function taskModel() {
+  const have = await ollama.models().catch(() => []); const { taskModel: chosen, model } = store.data;
+  if (chosen && have.includes(chosen)) return chosen;
+  return TASK.map((m) => m.id).find((m) => have.includes(m)) || (have.includes('gemma4:e4b') ? 'gemma4:e4b' : have.includes('gemma3:4b') ? 'gemma3:4b' : model && !isSmall(model) && have.includes(model) ? model : null);
+}
+// The place of something in a picture of the screen, for programs without names.
+async function findInPicture(words, display) {
+  const model = await taskModel(); if (!model || !(await ollama.canSee(model))) return null;
+  const image = await Eyes.picture(task, display); const small = shrink(image, 1280);
+  const got = await ollama.decide(model, [{ role: 'user', content: `This is a picture of a computer screen. Find: "${words}". Answer with JSON: "found", and "x" and "y" of its middle, from 0 (left, top) to 1000 (right, bottom). If it is not in the picture, "found" is false.` }], { type: 'object', properties: { found: { type: 'boolean' }, x: { type: 'integer' }, y: { type: 'integer' } }, required: ['found', 'x', 'y'] }, task.reply.job.signal, [small]);
+  if (!got.found || got.x < 0 || got.y < 0 || got.x > 1000 || got.y > 1000) return null;
+  const at = screen.dipToScreenPoint({ x: Math.round(display.bounds.x + display.bounds.width * got.x / 1000), y: Math.round(display.bounds.y + display.bounds.height * got.y / 1000) });
+  return { x: at.x, y: at.y };
+}
+async function onScreen(cmd, reply) {
+  if (!Hands.available()) { cmd.failed = true; return say('noHands'); }
+  if (cmd.id === 'task' && !(await ollama.start() && await taskModel())) {
+    if (!hardware) { const hw = await detect(); hardware = { ...hw, ...recommend(hw) }; }
+    const best = recommendTask(hardware); reply.write(`${say('needTaskBrain')}\n`);
+    await command(reply, [{ id: 'getTaskBrain', value: best.id, sizeGB: best.sizeGB, then: cmd }]); return null;
+  }
+  // The windows of Pixpaw get out of the way, and the pet does the talking.
+  if (win && win.isVisible()) win.minimize();
+  openDesk(); const from = talker; if (desk) talker = desk.webContents;
+  if (from && desk && from !== desk.webContents) { from.send('hush'); desk.webContents.send('adopt', reply.id); }
+  const display = screen.getDisplayMatching(desk.getBounds());
+  task = { alive: true, reply, ask: null }; stopWalk(); reply.job.signal.addEventListener('abort', () => { if (task && task.reply === reply) endTask(); });
+  globalShortcut.register('Escape', stopTask); openGuide(display); broadcast();
+  if (desk.isFocused()) desk.blur();
+  const mine = task; const aimed = { x: 0, y: 0 };
+  const agent = new Agent({
+    alive: () => mine.alive && !reply.job.signal.aborted, see: () => hands.ask('look'), act: (what, more) => hands.ask(what, more),
+    think: async (messages, schema) => { tell('thinking', true); try { return await ollama.decide(await taskModel(), messages, schema, reply.job.signal); } finally { tell('thinking', false); } },
+    find: (words) => findInPicture(words, display),
+    confirm: async (title, detail) => (await askUser({ kind: 'confirm', title, detail })) === true,
+    question: (text, options, preset) => askUser({ kind: 'question', title: text, options, preset }),
+    note: (line) => reply.info(line),
+    aim: async (e) => {
+      const at = screen.screenToDipPoint({ x: Math.round(e.x + e.w / 2), y: Math.round(e.y + e.h / 2) }); Object.assign(aimed, at);
+      if (guide) guide.webContents.send('aim', { x: at.x - display.bounds.x, y: at.y - display.bounds.y, w: e.w / display.scaleFactor, h: e.h / display.scaleFactor }); await new Promise((r) => setTimeout(r, 620));
+    },
+    open: async (words) => {
+      if (words === 'upload') { await shell.openExternal(process.env.PIXPAW_UPLOAD || 'https://www.youtube.com/upload'); return true; }
+      const c = Commands.parse(`open ${words}`, await context()); if (!c || !['app', 'site', 'folder', 'settings'].includes(c.id)) return false;
+      await perform(c, reply).catch(() => null); reply.info(Commands.done(c, ownLang())); return true;
+    },
+  }, say);
+  try {
+    switch (cmd.id) {
+      case 'click': await agent.click(cmd.value); return undefined;
+      case 'typeText': await agent.type(cmd.value, cmd.where); return undefined;
+      case 'scrollPage': await agent.scroll(cmd.by); return undefined;
+      case 'ytPlay': if (!(await agent.playVideo(cmd.value))) { cmd.failed = true; return say('noVideoOpen'); } return '';
+      case 'ytUpload': await uploadVideo(agent); return say('upDone');
+      default: { const said = await agent.solve(cmd.value); return said || say('gotIt'); }
+    }
+  } catch (err) {
+    if (!mine.alive || reply.job.signal.aborted) return null;
+    cmd.failed = true; const key = err instanceof Stop ? err.message : { gone: 'changed', 'window changed': 'changed', password: 'password', stopped: 'stopped' }[err.message];
+    if (!key) throw err;
+    return say(`stop_${key}`, { v: err.more || '' });
+  } finally { if (task === mine) endTask(); }
+}
+const VIDEO = /\.(?:mp4|mov|mkv|webm|avi|m4v|wmv)$/i;
+async function uploadVideo(agent) {
+  const files = ['videos', 'downloads', 'desktop'].flatMap((f) => { const d = app.getPath(f); try { return fs.readdirSync(d, { withFileTypes: true }).filter((x) => x.isFile() && VIDEO.test(x.name)).map((x) => path.join(d, x.name)); } catch { return []; } }).map((p) => ({ path: p, at: fs.statSync(p).mtimeMs })).sort((a, b) => b.at - a.at);
+  const need = (v) => { if (v === null || v === undefined || v === '') throw new Stop('denied'); return v; };
+  let file = files[0] && files[0].path;
+  const which = file ? need(await agent.question(say('upWhich', { v: path.basename(file) }), [say('upThis'), say('upOther')])) : say('upOther');
+  if (which !== say('upThis')) {
+    const got = await dialog.showOpenDialog(desk, { properties: ['openFile'], filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'mkv', 'webm', 'avi', 'm4v', 'wmv'] }] });
+    file = need(got.canceled ? null : got.filePaths[0]);
+  }
+  const title = need(await agent.question(say('upTitleAsk'), [], path.basename(file, path.extname(file)))).slice(0, 100);
+  const kids = need(await agent.question(say('upKidsAsk'), [say('upKidsNo'), say('upKidsYes')])) === say('upKidsYes');
+  const who = need(await agent.question(say('upWho'), [say('visPrivate'), say('visUnlisted'), say('visPublic')]));
+  const visibility = who === say('visPublic') ? 'public' : who === say('visUnlisted') ? 'unlisted' : 'private';
+  await agent.uploadVideo({ file: { path: file, name: path.basename(file) }, title, kids, visibility });
 }
 
 /* ---- conversations ---- */
@@ -162,6 +307,7 @@ function remember(role, text, extra = {}) {
 }
 
 function stopChat() {
+  if (task) { const old = task; old.alive = false; if (old.ask) old.ask.resolve(null); endTask(); }
   if (running) { if (running.save) running.save(); running.abort(); }
   running = null;
   pending = null;
@@ -223,7 +369,7 @@ function newReply(id) {
   const save = () => { if (saved || !raw.trim()) return; saved = true; remember('pet', raw.trim(), job.private ? { hidden: true } : {}); };
   job.save = save;
   return {
-    job, send, write, said: () => raw.trim(),
+    id, job, send, write, said: () => raw.trim(),
     // "i Opened Chrome", or what went wrong.
     info(text, bad = false) { save(); raw = ''; saved = false; send({ info: text, bad }); if (running === job) remember('info', text, bad ? { bad } : {}); },
     aloud: (text) => speak([text]),
@@ -289,7 +435,7 @@ async function character(extra = {}) {
 const addHistory = (...messages) => { history = [...history, ...messages].slice(-store.data.memory); };
 function feel(kind) { store.set({ mood: Mood.react(store.data.mood, kind) }); broadcast(); tell('feel', kind); }
 
-async function chat(id, text) {
+async function chat(id, text, byHand = false) {
   if (pending && /^(?:ja|jo|jep|klar|erlauben|erlaubt|mach das|yes|yep|sure|allow|ok|okay|do it)[.!]?$/i.test(text.trim())) { remember('user', text); await answer(id, pending.key, true); return; }
   if (pending && /^(?:nein|nö|ne|nicht erlauben|lass das|abbrechen|no|nope|cancel|don'?t)[.!]?$/i.test(text.trim())) { remember('user', text); await answer(id, pending.key, false); return; }
   writes = guessLanguage(text) || writes;
@@ -299,6 +445,11 @@ async function chat(id, text) {
   if (again === 'answer' && lastAnswer) { await newReply(id).finish(lastAnswer); return; }
   if (again && lastRequest) text = lastRequest; else { text = Commands.resolve(text, lastApp); lastRequest = text; }
   const reply = newReply(id);
+  // The hand button: whatever is written is a task for the screen.
+  if (byHand === true) {
+    const known = Commands.parseAll(text, await context()).filter((c) => c.id !== 'unknownApp' && c.id !== 'noScreen');
+    await command(reply, known.length ? known : [{ id: 'task', value: text.slice(0, 400) }], text); return;
+  }
   const role = Persona.act(text);
   if (role) {
     // A small model keeps playing what it finds in the conversation, so that part is left out.
@@ -416,7 +567,7 @@ async function run(reply, cmds, request) {
   if (!answered && did) reply.aloud(say(did > 1 ? 'didAll' : 'did'));
   // Commands are part of the conversation. The model runs on this PC, so it may
   // know what was shown and answer questions about it. It is not saved, though.
-  const looked = cmds.some((c) => ['lookClip', 'getVision'].includes(c.id));
+  const looked = cmds.some((c) => ['lookClip', 'getVision', 'getTaskBrain'].includes(c.id));
   lastAnswer = heard.join(' ') || reply.said();
   await reply.finish();
   if (request && !looked) addHistory({ role: 'user', content: request }, { role: 'assistant', content: heard.join(' ').slice(0, 2000) || '(Done.)' });
@@ -493,6 +644,12 @@ async function perform(cmd, reply) {
       const image = await clipboard.readImage();
       if (image.isEmpty()) cmd.failed = true;
       return image.isEmpty() ? say('noClipPicture') : look(reply, shrink(image), v);
+    }
+    case 'ytPlay': case 'ytUpload': case 'click': case 'typeText': case 'scrollPage': case 'task': return onScreen(cmd, reply);
+    case 'getTaskBrain': {
+      let shown = -1; await pull(v, (done, total) => { const p = Math.floor(100 * done / total); if (p !== shown) { shown = p; reply.send({ progress: say('loadingEyes', { p }) }); } });
+      if (reply.job.signal.aborted) return null;
+      store.set({ taskModel: v }); reply.info(Commands.done(cmd, ownLang())); return onScreen(cmd.then, reply);
     }
     case 'getVision': {
       const seen = photo; photo = null; let shown = -1;
@@ -619,7 +776,7 @@ function change(patch) {
 }
 function applyHotkey() {
   globalShortcut.unregister(HOTKEY); hotkeyOk = false;
-  if (store.data.talkKey && store.data.ready && accepted()) hotkeyOk = globalShortcut.register(HOTKEY, () => { show('chat'); tell('talk-key'); });
+  if (store.data.talkKey && store.data.ready && accepted()) hotkeyOk = globalShortcut.register(HOTKEY, () => { openDesk(); if (desk) desk.webContents.send('talk-key'); });
 }
 
 // Remembers what Pixpaw has downloaded, so that it can be removed again.
@@ -644,18 +801,17 @@ async function uninstall({ ollama: alsoOllama, pictures }) {
 // not jump to the front: there is a notification and a line in the chat.
 async function checkReminders() {
   const due = store.data.reminders.filter((r) => r.at <= Date.now());
-  if (!due.length || !store.data.ready || !accepted() || !loaded || pending || (running && !running.over)) return;
-  store.set({ reminders: store.data.reminders.filter((r) => r.at > Date.now()) }); tell('desk');
+  if (!due.length || !store.data.ready || !accepted() || !loaded || pending || task || (running && !running.over)) return;
+  talker = desk && desk.webContents; store.set({ reminders: store.data.reminders.filter((r) => r.at > Date.now()) }); tell('desk');
   const text = due.map((r) => (r.text ? say('remindDone', { text: r.text }) : say('timerDone'))).join(' ');
   if (Notification.isSupported()) { const n = new Notification({ title: 'Pixpaw', body: text }); n.on('click', () => show('chat')); n.show(); }
-  if (win && !win.isFocused()) win.flashFrame(true);
   tell('trick', 'alarm');
   await newReply(`own-${Date.now()}`).finish(text);
   addHistory({ role: 'assistant', content: text });
 }
 
 /* ---- notes, reminders and memory, for the page that shows them ---- */
-const desk = () => ({ notes: readNotes(), reminders: store.data.reminders, facts: store.data.facts });
+const deskPage = () => ({ notes: readNotes(), reminders: store.data.reminders, facts: store.data.facts });
 const writeNotes = (list) => { if (list.length) fs.writeFileSync(notesFile(), `${list.join('\n')}\n`); else fs.rmSync(notesFile(), { force: true }); };
 function deskAdd(kind, text, minutes) {
   const s = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
@@ -663,7 +819,7 @@ function deskAdd(kind, text, minutes) {
   if (kind === 'note' && s) writeNotes([...readNotes(), s]);
   if (kind === 'fact' && s) store.set({ facts: [...store.data.facts, s].slice(-30) });
   if (kind === 'reminder' && m > 0 && m <= 60 * 24 * 365) store.set({ reminders: [...store.data.reminders, { at: Date.now() + m * 60000, text: s || null }] });
-  return desk();
+  return deskPage();
 }
 // The value is sent as well: the list may have changed in the meantime.
 function deskRemove(kind, index, value) {
@@ -671,7 +827,7 @@ function deskRemove(kind, index, value) {
   if (kind === 'note') writeNotes(without(readNotes(), (x) => x === value));
   if (kind === 'fact') store.set({ facts: without(store.data.facts, (x) => x === value) });
   if (kind === 'reminder') store.set({ reminders: without(store.data.reminders, (x) => x.at === value) });
-  return desk();
+  return deskPage();
 }
 
 // All downloads of the setup, one after the other. Finished steps are skipped,
@@ -708,7 +864,7 @@ async function finish(choice) {
     report('test', 'run');
     const speed = Math.round(await ollama.measure(model).catch(() => 0));
     report('test', 'ok', { speed });
-    store.set({ ready: true, speed }); applyHotkey();
+    store.set({ ready: true, speed }); applyHotkey(); openDesk();
     if (whisper.ready() && mic) whisper.start().catch(console.error);
     broadcast();
     return true;
@@ -721,7 +877,7 @@ function applyAutostart() {
 }
 
 function wire() {
-  const handle = (name, fn) => ipcMain.handle(name, (_e, ...args) => fn(...args));
+  const handle = (name, fn) => ipcMain.handle(name, (e, ...args) => { if (['chat', 'answer', 'picture'].includes(name)) talker = e.sender; return fn(...args); });
   handle('state', state);
   handle('save', (patch) => {
     // The window may change looks and settings, never the memory or the timers.
@@ -764,7 +920,7 @@ function wire() {
   handle('chat-open', openChat);
   handle('chat-remove', (id) => { if (id === chats.current) newChat(); chats.remove(id); tellChats(); });
   handle('chats-clear', () => { newChat(); chats.clear(); tellChats(); });
-  handle('desk', desk);
+  handle('desk', deskPage);
   handle('desk-add', deskAdd);
   handle('desk-remove', deskRemove);
   handle('update', checkUpdate);
@@ -781,16 +937,30 @@ function wire() {
     } catch (err) { console.error(err); return { error: err.message }; }
   });
 
+  handle('task-answer', (key, value) => { if (task && task.ask && task.ask.key === key) task.ask.resolve(value); });
+  handle('task-model', async () => { if (!hardware) { const hw = await detect(); hardware = { ...hw, ...recommend(hw) }; } return { now: await taskModel().catch(() => null), best: recommendTask(hardware) }; });
+  handle('task-model-get', async () => { const best = recommendTask(hardware); if (!(await ollama.start())) throw new Error(t('noBrain')); await pull(best.id, (done, total) => tell('job', { job: 'task', status: 'run', done, total })); store.set({ taskModel: best.id }); broadcast(); });
+  ipcMain.on('hit', (_e, solid) => { if (desk) desk.setIgnoreMouseEvents(!solid, { forward: true }); });
+  ipcMain.on('desk-busy', (_e, on) => { deskBusy = Boolean(on); if (on) stopWalk(); });
+  ipcMain.on('desk-focus', () => { if (desk) { if (MAC) app.focus({ steal: true }); desk.focus(); } });
+  ipcMain.on('desk-menu', () => { if (desk) petMenu().popup({ window: desk }); });
+  ipcMain.on('open-view', (_e, ...args) => show(...args));
+  ipcMain.on('drag', (_e, on) => {
+    clearInterval(dragTimer); if (!desk) return; stopWalk();
+    if (!on) { saveDesk(); return; }
+    const c0 = screen.getCursorScreenPoint(); const at = desk.getBounds();
+    dragTimer = setInterval(() => { if (!desk) { clearInterval(dragTimer); return; } const c = screen.getCursorScreenPoint(); desk.setBounds({ x: at.x + c.x - c0.x, y: at.y + c.y - c0.y, ...DESK }); }, 12);
+  });
   ipcMain.on('stroke', () => feel('stroke'));
   ipcMain.on('stop', stopChat);
   ipcMain.on('loaded', () => { loaded = true; });
 }
 
 app.on('second-instance', openWindow);
-app.on('activate', () => { if (store) openWindow(); });
+app.on('activate', () => { if (store && (!desk || (win && !win.isVisible()))) openWindow(); });
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => app.quit());
-app.on('will-quit', () => { globalShortcut.unregisterAll(); if (piper) { piper.stop(); whisper.stop(); ollama.stop(); } });
+app.on('will-quit', () => { hands.stop(); globalShortcut.unregisterAll(); if (piper) { piper.stop(); whisper.stop(); ollama.stop(); } });
 app.on('web-contents-created', (_e, contents) => {
   contents.setWindowOpenHandler(({ url }) => { if (/^https:\/\/(?:github\.com|ollama\.com|huggingface\.co|ai\.google\.dev|open-meteo\.com|policies\.google\.com|www\.spotify\.com|privacy\.microsoft\.com|docs\.github\.com|openfontlicense\.org)\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   contents.on('will-navigate', (e) => e.preventDefault());
@@ -832,5 +1002,6 @@ app.whenReady().then(() => {
   buildMenus();
   setInterval(() => checkReminders().catch(console.error), 1000);
   if (accepted()) wake();
-  openWindow();
+  // After the setup only the pet appears, the window opens when it is needed.
+  if (accepted() && store.data.ready) { loaded = true; openDesk(); } else openWindow();
 });

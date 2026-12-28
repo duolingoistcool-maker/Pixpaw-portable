@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const DEFAULTS = { ready: false, name: '', species: 'cat', coat: 0, color: null, voice: null, pitch: 1.1, volume: 0.9, muted: false, pattern: 'natural', patternColor: null, traits: [], favourites: {}, rules: [], answers: 'normal', creative: 0.7, memory: 24, version: 0, oldVoice: null, keepChats: true, background: false, talkKey: true, window: null, micId: null, micLabel: null, facts: [], reminders: [], follow: false, trust: false, guard: true, accepted: null, pulled: [], ollamaOurs: false, acceptedAt: null, hearLang: 'both', mood: 60, model: null, speed: 0, mic: true, autostart: false, ui: 'en' };
+const DEFAULTS = { ready: false, name: '', species: 'cat', coat: 0, color: null, voice: null, pitch: 1.1, volume: 0.9, muted: false, pattern: 'natural', patternColor: null, traits: [], favourites: {}, rules: [], answers: 'normal', creative: 0.7, memory: 24, version: 0, oldVoice: null, keepChats: true, walk: true, taskModel: null, deskAt: null, talkKey: true, window: null, micId: null, micLabel: null, facts: [], reminders: [], follow: false, trust: false, guard: true, accepted: null, pulled: [], ollamaOurs: false, acceptedAt: null, hearLang: 'both', mood: 60, model: null, speed: 0, mic: true, autostart: false, ui: 'en' };
 
 class Store {
   constructor(file) {

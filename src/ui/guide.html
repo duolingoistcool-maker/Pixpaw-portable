@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'"><title>Pixpaw</title>
+<link rel="stylesheet" href="font.css">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+#frame { position: fixed; inset: 0; border: 5px solid #ffb84d; box-shadow: inset 0 0 0 2px #2a2233; }
+#label { position: fixed; top: 5px; left: 50%; transform: translateX(-50%); background: #ffb84d; color: #2a2233; border: 2px solid #2a2233; border-top: 0; border-radius: 0 0 7px 7px; padding: 4px 16px 6px; font: 21px/1 Pixel, sans-serif; white-space: nowrap; }
+#paw { position: fixed; left: 0; top: 0; width: 44px; height: 44px; image-rendering: pixelated; transition: transform .5s cubic-bezier(.3, .7, .2, 1); filter: drop-shadow(0 3px 0 #2a223344); }
+#paw.press { animation: press .18s 1 .5s; } @keyframes press { 50% { scale: .8; } }
+#mark { position: fixed; border: 3px solid #ffb84d; box-shadow: 0 0 0 2px #2a2233; border-radius: 6px; opacity: 0; transition: opacity .2s .35s; } #mark.on { opacity: 1; }
+</style>
+</head>
+<body><div id="frame"></div><div id="label"></div><div id="mark"></div><canvas id="paw" width="44" height="44"></canvas><script src="guide.js"></script></body>
+</html>
