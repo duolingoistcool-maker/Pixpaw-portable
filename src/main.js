@@ -266,7 +266,7 @@ async function onScreen(cmd, reply) {
       case 'click': await agent.click(cmd.value); return undefined;
       case 'typeText': await agent.type(cmd.value, cmd.where); return undefined;
       case 'scrollPage': await agent.scroll(cmd.by); return undefined;
-      case 'ytPlay': { const ok = await agent.playVideo(cmd.value); if (ok !== true) cmd.failed = true; return ok ? undefined : say('noVideoOpen'); }
+      case 'ytPlay': { const ok = await agent.playVideo(cmd.value); if (ok !== true) cmd.failed = true; return !ok ? say('noVideoOpen') : ok === 'opened' ? say('ytOpened') : undefined; }
       case 'ytUpload': await uploadVideo(agent); return say('upDone');
       default: { const said = await agent.solve(cmd.value); return said || say('gotIt'); }
     }

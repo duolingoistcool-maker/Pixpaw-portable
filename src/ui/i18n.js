@@ -200,7 +200,7 @@
       stop_tooLong: 'That is taking too many steps, so I stopped. Try it in smaller parts.',
       stop_signIn: 'YouTube wants you to sign in first. Please do that yourself, then tell me again.',
       noHands: 'I can only use the mouse on Windows so far.',
-      noVideoOpen: 'YouTube is not open. Which video should I play? Just say “play” and the title.',
+      ytOpened: 'I opened the video, but it is not playing yet. Please have a look at the page.', noVideoOpen: 'YouTube is not open. Which video should I play? Just say “play” and the title.',
       watching: '{name} is watching and helping. Esc stops it.',
       
       needTaskBrain: 'For tasks on the screen I need a smarter brain.',
@@ -420,7 +420,7 @@
       stop_tooLong: 'Das braucht zu viele Schritte, deshalb habe ich aufgehört. Versuch es in kleineren Teilen.',
       stop_signIn: 'YouTube will, dass du dich zuerst anmeldest. Mach das bitte selbst und sag mir dann nochmal Bescheid.',
       noHands: 'Die Maus kann ich bisher nur unter Windows benutzen.',
-      noVideoOpen: 'YouTube ist nicht offen. Welches Video soll ich abspielen? Sag einfach „Spiel“ und den Titel.',
+      ytOpened: 'Ich habe das Video geöffnet, aber es läuft noch nicht. Schau bitte mal auf die Seite.', noVideoOpen: 'YouTube ist nicht offen. Welches Video soll ich abspielen? Sag einfach „Spiel“ und den Titel.',
       watching: '{name} schaut zu und hilft. Esc stoppt es.',
       
       needTaskBrain: 'Für Aufgaben auf dem Bildschirm brauche ich ein schlaueres Gehirn.',
