@@ -443,7 +443,7 @@
   };
   // The app says "Mac" on a Mac.
   const onMac = typeof process !== 'undefined' && process.platform ? process.platform === 'darwin' : typeof navigator !== 'undefined' && /Mac OS X.*Electron/.test(navigator.userAgent);
-  const forMac = (s) => s.replace('Windows-Standard', 'Standard des Mac').replace('Windows default', 'Mac default').replace('Mit Windows starten', 'Beim Anmelden starten').replace('Start with Windows', 'Start when I log in').replace('nur unter Windows', 'hier nicht').replace('only do that on Windows', 'not do that here').replace(/Windows/g, 'macOS').replace(/\bPCs\b/g, 'Mac').replace(/\bPC\b/g, 'Mac');
+  const forMac = (s) => s.replace('I can only use the mouse on Windows so far.', 'I cannot use the mouse on a Mac yet.').replace('Die Maus kann ich bisher nur unter Windows benutzen.', 'Die Maus kann ich auf dem Mac noch nicht benutzen.').replace('Windows-Standard', 'Standard des Mac').replace('Windows default', 'Mac default').replace('Mit Windows starten', 'Beim Anmelden starten').replace('Start with Windows', 'Start when I log in').replace('nur unter Windows', 'hier nicht').replace('only do that on Windows', 'not do that here').replace(/Windows/g, 'macOS').replace(/\bPCs\b/g, 'Mac').replace(/\bPC\b/g, 'Mac');
   const make = (lang) => {
     const dict = T[lang] || T.en;
     return (key, vars = {}) => {
