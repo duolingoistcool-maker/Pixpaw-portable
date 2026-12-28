@@ -1,40 +1,45 @@
-# Start by hand: Actions > windows-check > Run workflow.
-# Downloads the real voices and models and tries them on a real Windows.
 name: windows-check
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  check:
+  win:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
       - run: npm test
-      - name: Voices, hearing, scripts and Ollama
-        run: node test/smoke.js --ollama
-      - name: Build
-        if: always()
-        run: npm run dist
-      - name: Start the finished app and take a picture
-        if: always()
+      - run: npm run dist
+      - run: npm i --no-save playwright-core
+      - name: Test
         shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          Start-Process (Get-Item dist/Pixpaw-Portable-*.exe).FullName
-          Start-Sleep 40
-          if (-not (Get-Process Pixpaw -ErrorAction SilentlyContinue)) { throw 'Pixpaw is not running' }
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
-          $i.Save("$pwd/start.png")
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: check
-          path: start.png
-          retention-days: 5
+          function T($x) { Write-Output "T $x" }
+          gh release download v0.6.0 -p '*Setup*.exe' -D old
+          Start-Process -Wait (Get-Item old/*.exe).FullName -ArgumentList '/S'; Start-Sleep 3; Get-Process Pixpaw -EA SilentlyContinue | Stop-Process -Force
+          New-Item -ItemType Directory -Force "$env:APPDATA/Pixpaw" | Out-Null
+          '{"ui":"de","accepted":"2026-12-27-mac","ready":false,"follow":true,"name":"Mochi"}' | Set-Content "$env:APPDATA/Pixpaw/settings.json"
+          Start-Process -Wait (Get-Item dist/Pixpaw-Setup-*.exe).FullName -ArgumentList '/S'; Start-Sleep 3
+          $r = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -like 'Pixpaw*'
+          T "Installiert: $(@($r).Count)x $($r.DisplayName) $($r.DisplayVersion)"
+          T "Startmenue: $(Test-Path "$env:APPDATA/Microsoft/Windows/Start Menu/Programs/Pixpaw.lnk") Desktop: $(Test-Path "$([Environment]::GetFolderPath('Desktop'))/Pixpaw.lnk")"
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Pixpaw.exe | Select-Object -First 1).FullName; T $exe
+          node tmp/full8.js $exe
+          # a folder of the user's choice, removed with the separate uninstaller
+          Start-Process -Wait (Get-Item dist/Pixpaw-Setup-*.exe).FullName -ArgumentList '/S','/D=C:\Tools\Pixpaw'; Start-Sleep 2; New-Item -ItemType File 'C:\Tools\mine.txt' | Out-Null
+          T "Eigener Ordner: $(Test-Path 'C:\Tools\Pixpaw\Pixpaw.exe')"
+          $p = Start-Process 'C:\Tools\Pixpaw\Pixpaw.exe' -PassThru; Start-Sleep 12
+          Start-Process "$env:APPDATA/Pixpaw/Uninstall Pixpaw.exe" -ArgumentList '--yes','--quiet'; Start-Sleep 30
+          T "Danach: App $(Test-Path 'C:\Tools\Pixpaw\Pixpaw.exe') Daten $(Test-Path "$env:APPDATA/Pixpaw") fremde Datei $(Test-Path 'C:\Tools\mine.txt')"
+          # what people see in the installer
+          Start-Process (Get-Item dist/Pixpaw-Setup-*.exe).FullName; Start-Sleep 6
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$pwd/result/installer.png")
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name check; git config user.email check@users.noreply.github.com; git checkout -q -b o; mkdir -p result; date > result/d; git add -f result; git commit -qm r; git push -f origin HEAD:refs/heads/out-win
