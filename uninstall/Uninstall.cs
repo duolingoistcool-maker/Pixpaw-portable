@@ -112,7 +112,7 @@ static class Program {
 
   static void Remove(bool ollama, bool pictures) {
     Step("Pixpaw wird beendet", "Closing Pixpaw", 5);
-    Kill("Pixpaw");
+    Kill("Pixpaw"); Kill("Pixpaw Hands");
     string dir = Path.Combine(Local, "Programs", "Ollama"); string exe = Path.Combine(dir, "ollama.exe");
     if (!ollama) { Step("KI-Modelle werden gelöscht", "Deleting the AI models", 35); foreach (string model in Get("model")) DeleteModel(exe, model); }
     KillIn(Data); // Piper and Whisper
