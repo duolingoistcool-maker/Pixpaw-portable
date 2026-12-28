@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src blob:; img-src 'self' data:; worker-src 'self' blob:">
+<title>Pixpaw</title>
+<link rel="stylesheet" href="font.css"><link rel="stylesheet" href="desk.css">
+</head>
+<body data-pet-size="4">
+  <div id="chat">
+    <div id="bubble" class="solid" role="status" hidden><div id="lines"></div><p id="text"></p></div>
+    <div id="card" class="solid" role="alertdialog" aria-labelledby="cardHead" hidden>
+      <p id="cardHead"></p><ol id="cardList"></ol><form id="own" hidden><input id="ownText" maxlength="300" autocomplete="off"><button>OK</button></form><div id="cardButtons"></div>
+    </div>
+    <div id="pet"><canvas id="fx" width="220" height="190" aria-hidden="true"></canvas><canvas id="body" role="img"></canvas><i id="shadow"></i></div>
+    <form id="bar" class="solid" hidden>
+      <button id="hand" type="button"></button>
+      <input id="input" autocomplete="off" maxlength="600">
+      <div id="meter" hidden><i></i></div>
+      <button id="mic" type="button"></button><button id="send" class="main"></button>
+    </form>
+  </div>
+  <script src="sprites.js"></script><script src="i18n.js"></script><script src="voice.js"></script><script src="shared.js"></script><script src="pet.js"></script><script src="desk.js"></script>
+</body>
+</html>

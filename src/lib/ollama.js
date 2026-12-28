@@ -79,14 +79,23 @@ class Ollama {
     if (!(await this.waitUntilUp(5)) && !(await this.start())) throw new Error('Ollama was installed but does not start');
   }
 
-  async canSee(model) {
-    this.seen ??= new Map();
-    if (!this.seen.has(model)) {
-      const res = await fetch(this.base + '/api/show', { method: 'POST', body: JSON.stringify({ model }) });
-      if (!res.ok) return false;
-      this.seen.set(model, ((await res.json()).capabilities || []).includes('vision'));
+  // What a model can do, as Ollama knows it: vision, thinking ...
+  async abilities(model) {
+    this.known ??= new Map();
+    if (!this.known.has(model)) {
+      const res = await fetch(this.base + '/api/show', { method: 'POST', body: JSON.stringify({ model }) }).catch(() => null);
+      if (!res || !res.ok) return [];
+      this.known.set(model, (await res.json()).capabilities || []);
     }
-    return this.seen.get(model);
+    return this.known.get(model);
+  }
+  async canSee(model) { return (await this.abilities(model)).includes('vision'); }
+  // The smallest installed model that can see answers soonest.
+  async quickestEyes() {
+    const all = (await (await fetch(this.base + '/api/tags')).json()).models.sort((a, b) => (a.size || 0) - (b.size || 0));
+    for (const m of all) if ((m.size || 1e9) > 1.0e9 && await this.canSee(m.name)) return m.name;
+    for (const m of all) if (await this.canSee(m.name)) return m.name;
+    return null;
   }
 
   async models() {
@@ -123,10 +132,12 @@ class Ollama {
     }
   }
 
-  options(model) {
+  async options(model) {
     const known = [...MODELS, ...VISION].find((m) => m.id === model);
-    // Reasoning models would think for seconds before the first word.
-    return { model, keep_alive: '30m', ...(known && known.thinks ? { think: false } : {}) };
+    // Reasoning models would think for minutes before the first word, and then
+    // often have no words left.
+    const thinks = (known && known.thinks) || (await this.abilities(model)).includes('thinking');
+    return { model, keep_alive: '30m', ...(thinks ? { think: false } : {}) };
   }
 
   // Loads the model so that the first real answer is quick.
@@ -139,15 +150,23 @@ class Ollama {
     await this.warmUp(model);
     let last = {};
     const messages = [{ role: 'user', content: 'Tell me a short story about a cat.' }];
-    for await (const msg of this.stream('/api/chat', { ...this.options(model), messages, options: { num_ctx: 4096, num_predict: 80 } })) last = msg;
+    for await (const msg of this.stream('/api/chat', { ...(await this.options(model)), messages, options: { num_ctx: 4096, num_predict: 80 } })) last = msg;
     return last.eval_duration ? last.eval_count / (last.eval_duration / 1e9) : 0;
   }
 
   async *chat(model, messages, signal, { long = false, creative = 0.7, memory = 24 } = {}) {
     const options = { num_ctx: memory > 24 ? 8192 : 4096, num_predict: long ? 1200 : 600, temperature: Math.max(0, Math.min(1.3, creative)) };
-    for await (const msg of this.stream('/api/chat', { ...this.options(model), messages, options }, signal)) {
+    for await (const msg of this.stream('/api/chat', { ...(await this.options(model)), messages, options }, signal)) {
       if (msg.message && msg.message.content) yield msg.message.content;
     }
+  }
+
+  // One decision in a fixed form, for tasks on the screen.
+  async decide(model, messages, schema, signal, images) {
+    const list = images ? [...messages.slice(0, -1), { ...messages[messages.length - 1], images }] : messages;
+    const res = await fetch(this.base + '/api/chat', { method: 'POST', signal: AbortSignal.any([AbortSignal.timeout(180000), ...(signal ? [signal] : [])]), body: JSON.stringify({ ...(await this.options(model)), stream: false, format: schema, messages: list, options: { num_ctx: 8192, num_predict: 220, temperature: 0.1 } }) });
+    const msg = await res.json(); if (msg.error) throw new Error(`Ollama: ${msg.error}`);
+    return JSON.parse(msg.message.content);
   }
 
   // Asks the model which of the known commands was meant.
@@ -155,7 +174,7 @@ class Ollama {
     const system = `Decide which computer command the user wants. Commands: ${choices.join(', ')}. "value" is the name, number or text the command needs. Use "none" for questions and small talk.
 Examples: "fire up spotify" -> {"command":"app","value":"spotify"}. "it is too loud" -> {"command":"quieter","value":""}. "show me a joke" -> {"command":"none","value":""}.`;
     const res = await fetch(this.base + '/api/chat', { method: 'POST', signal: AbortSignal.timeout(6000), body: JSON.stringify({
-      ...this.options(model), stream: false, options: { num_ctx: 4096, num_predict: 60, temperature: 0 }, messages: [{ role: 'system', content: system }, { role: 'user', content: text }],
+      ...(await this.options(model)), stream: false, options: { num_ctx: 4096, num_predict: 60, temperature: 0 }, messages: [{ role: 'system', content: system }, { role: 'user', content: text }],
       format: { type: 'object', properties: { command: { type: 'string', enum: [...choices, 'none'] }, value: { type: 'string' } }, required: ['command', 'value'] },
     }) });
     return JSON.parse((await res.json()).message.content);

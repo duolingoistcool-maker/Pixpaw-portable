@@ -124,6 +124,7 @@ const C = {
   clipRead: { group: 'text', ex: L('Lies die Zwischenablage vor', 'Read my clipboard aloud'), title: () => L('Kopierten Text vorlesen', 'Read the copied text aloud') },
 
   lookClip: { group: 'pictures', ex: L('Was ist auf dem kopierten Bild?', 'What is in the copied picture?'), title: () => L('Das kopierte Bild ansehen', 'Look at the copied picture') },
+  getTaskBrain: { group: null, danger: true, title: (c) => L(`Gehirn für Aufgaben laden: ${c.value} (${String(c.sizeGB).replace('.', ',')} GB)`, `Download the brain for tasks: ${c.value} (${c.sizeGB} GB)`) },
   getVision: { group: null, danger: true, title: (c) => L(`Bilder-Gehirn laden: ${c.value} (${String(c.sizeGB).replace('.', ',')} GB)`, `Download the picture brain: ${c.value} (${c.sizeGB} GB)`) },
 
   clock: { group: 'ask', ask: false, ex: L('Wie spät ist es?', 'What time is it?') },
@@ -141,7 +142,15 @@ const C = {
 
   help: { group: 'ask', ask: false, ex: L('Was kannst du?', 'What can you do?') },
 
-  // Pixpaw has no access to the screen. It says so instead of making something up.
+  // The hands: these look at the window in front and press things in it.
+  ytPlay: { group: 'hands', ex: L('Spiel das YouTube-Video ab', 'Play this YouTube video'), title: () => L('Das YouTube-Video abspielen', 'Play the YouTube video') },
+  ytUpload: { group: 'hands', ex: L('Lad mein neues Video auf YouTube hoch', 'Upload my new video to YouTube'), title: () => L('Ein Video auf YouTube hochladen', 'Upload a video to YouTube') },
+  click: { group: 'hands', ex: L('Klick auf Abonnieren', 'Click on Subscribe'), title: (c) => L(`Auf „${c.value}“ klicken`, `Click “${c.value}”`) },
+  typeText: { group: 'hands', ex: L('Schreib Katzenvideos in das Suchfeld', 'Type cat videos into the search box'), title: (c) => L(`„${c.value}“ schreiben`, `Type “${c.value}”`) },
+  scrollPage: { group: 'hands', ex: L('Scroll runter', 'Scroll down'), title: () => L('Im Fenster scrollen', 'Scroll in the window') },
+  task: { group: 'hands', ex: L('Hilf mir, im Browser den Dunkelmodus einzustellen', 'Help me turn on dark mode in the browser'), title: (c) => L(c.value, c.value) },
+
+  // Without a task Pixpaw does not look at the screen. It says so instead of making something up.
   noScreen: { group: null, ask: false },
 
   petKind: { group: 'pet', ask: false, ex: L('Werde ein Fuchs', 'Become a fox') },
@@ -177,10 +186,21 @@ function clean(text, name) {
   return s.replace(/^(\p{L}+) (?:mir )?(?:bitte |mal )+/iu, '$1 ').trim();
 }
 
+// Words that show a request is about something on the screen, not about a talk.
+const ON_SCREEN = /(?:klick|click|drück|press|bildschirm|screen|desktop|browser|fenster|window|chrome|edge|firefox|youtube|discord|spotify|steam|roblox|seite|page|website|einstell|setting|modus|mode|formular|form(?![\p{L}])|knopf|button|menü|menu|tab(?![\p{L}])|abonnier|subscribe|ordner|folder|datei|file|programm|program|app(?![\p{L}]))/iu;
 const simple = (list) => new RegExp(`^(?:${list})$`, 'iu');
 const SEE = '(?:was (?:siehst du|ist|steht|passiert|läuft)|siehst du|sieh|schau(?:e)?|guck(?:e)?|beschreib(?:e)?|erklär(?:e)?|lies|hilf mir|what(?:\'s| is| do you see| does it say)|do you see|can you see|look|describe|explain|read|help me|tell me what)';
 const RULES = [
   ['lookClip', new RegExp(`^${SEE}.{0,40}(?:kopierte[nms]? (?:bild|foto|screenshot)|(?:bild|foto) in (?:der|meiner) zwischenablage|copied (?:picture|image|photo|screenshot)|(?:picture|image) (?:in|on) (?:my|the) clipboard).*$`, 'iu'), (m) => ({ value: m[0] })],
+  ['ytUpload', /^(?:hilf(?: mir)?(?: (?:mal|dabei|bitte|kurz))*,? |help me(?: to)? )?(?:lad(?:e)?|upload(?:e)?|veröffentliche|post(?:e)?|stelle?)(?= ).*(?<![\p{L}])(?:video|clip|short|film)s?(?![\p{L}]).*$/iu, (m) => (/youtube|yt(?![\p{L}])|hoch|upload/iu.test(m[0]) && !/herunter|runterlad|download/iu.test(m[0]) ? { value: '' } : null)],
+  ['ytUpload', /^(?:hilf(?: mir)?(?: (?:mal|dabei|bitte|kurz))*,? |help me(?: to)? ).*(?:video|clip).*(?:hochzuladen|hochladen|upload\p{L}*)$/iu, () => ({ value: '' })],
+  ['ytPlay', /^(?:hilf(?: mir)?(?: (?:mal|dabei|bitte|kurz))*,? |help me(?: to)? )?(?:spiel(?:e)?|starte?|play|start|öffne|open)?\s?(?:das|dieses|the|this|mein) (?:(erste|zweite|dritte|vierte|first|second|third|fourth) )?(?:(?:youtube|yt)[- ]?)?video(?: (?:abzuspielen|abspielen|ab|an|starten|zu starten|playing))*$/iu, (m) => ({ value: m[1] ? { erste: 1, first: 1, zweite: 2, second: 2, dritte: 3, third: 3, vierte: 4, fourth: 4 }[m[1].toLowerCase()] : 0 })],
+  ['click', /^(?:klick(?:e|en)?|drück(?:e|en)?|tipp(?:e)?(?= (?:bitte |mal )*auf)|click|press|tap)(?: bitte| mal)*(?: auf| on)? (?:den |die |das |dem |the )?(?:knopf |button |link )?(?!(?:mich|me|dich|you|it|es)$)(.{2,80}?)(?: an)?(?:[- ](?:knopf|button|link))?$/iu, (m) => ({ value: m[1].replace(/^["„“”']|["“”']$/g, '') })],
+  ['typeText', /^(?:schreib(?:e)?|tippe?|gib|type|write|enter|put)(?: bitte| mal)* (.{1,400}?) (?:in|ins|into) (?:das |den |die |the )?(.{0,40}?(?:feld|field|suche|search|box|leiste|bar|zeile|titel|title|name|chat|kommentar|comment)\p{L}*)(?: ein)?$/iu, (m) => ({ value: m[1].replace(/^["„“”']|["“”']$/g, ''), where: m[2] })],
+  ['typeText', /^(?:tippe?|type)(?: bitte| mal)* (.{1,400})$/iu, (m) => ({ value: m[1].replace(/^["„“”']|["“”']$/g, ''), where: '' })],
+  ['scrollPage', /^(?:scroll(?:e|en)?|blätter(?:e)?)(?: bitte| mal)*(?: (?:ein bisschen|etwas|a bit|weiter|further))?(?: nach)? ?(runter|unten|hoch|oben|down|up)$/iu, (m) => ({ by: /hoch|oben|up/iu.test(m[1]) ? 6 : -6 })],
+  ['task', /^(?:(?:hilf(?: mir)?(?: (?:mal|dabei|bitte|kurz))*|help me|erledige|übernimm|mach(?:e)? für mich|do this for me),?:? )(?:to )?(.{4,300})$/iu, (m) => (ON_SCREEN.test(m[1]) ? { value: m[1] } : null)],
+  ['task', /^((?:such(?:e)?|find(?:e)?|stelle?|änder(?:e)?|schalte?|wähle?|markier(?:e)?|füll(?:e)?|like|abonnier(?:e)?|abonnieren|öffne|search|find|change|set|choose|select|fill|subscribe|open|go).{2,200})$/iu, (m) => (/(?<![\p{L}])(?:auf (?:dieser|der) (?:seite|webseite)|in (?:diesem|dem) (?:fenster|programm)|im (?:fenster|programm|formular)|on this (?:page|website|site)|in this (?:window|program|app|form))(?![\p{L}])/iu.test(m[1]) ? { value: m[1] } : null)],
   ['behave', /^(?:ab (?:jetzt|sofort|heute)|von (?:jetzt|nun) an|from now on|in future|in zukunft),? (.{3,200})$/iu, (m) => ({ value: m[1] })],
   ['noScreen', new RegExp(`^(?:${SEE}.{0,60}(?:bildschirm|monitor|screen|display).*|(?:mach(?:e)? |erstelle |nimm |take |make )?(?:einen? |a |ein )?(?:screenshot|bildschirmfoto|bildschirmausschnitt)(?: machen| auf)?|(?:(?:open|öffne|starte?) )?(?:the |das )?snipping ?tool|snip(?: the screen)?)$`, 'iu')],
   ['digitSum', /^(?:(?:und |and )?(?:was (?:ist|wäre)|wie (?:ist|lautet)|what(?:'s| is)|berechne|calculate|rechne)(?: mir)? )?(?:die |the )?(?:quersumme|digit sum|sum of (?:the |all )?digits)(?: aus)?(?: (?:von|vom|der|meiner|of|from))?(?: (.+?))?$/iu, (m) => {
@@ -353,8 +373,8 @@ function parse(text, ctx = {}) {
 
 // Several commands in one sentence: "open Discord, then the downloads and play lofi".
 const JOINT = /((?:[,;]|[.!?](?=\s))\s*(?:(?:und|and|then|dann|danach|also|außerdem|plus)\s+)*|\s+(?:und dann|and then|und danach|and after that|danach|dann|then|und|and|plus)\s+)/iu;
-const VERB = /^(?:mach|stell|schalt|öffne|zeig|spiel|start|schließ|beend|setz|dreh|such|find|wechs|sperr|leer|fahr|erinner|notier|merk|lies|übersetz|korrigier|fass|timer|lauter|leiser|geh|werd|tanz|turn|set|show|open|play|close|quit|switch|change|search|google|look|lock|mute|pause|remind|note|remember|take|empty|shut|restart|launch|run|go|read|translate|skip|next|be|become|dance|lautstärke|volume|helligkeit|brightness|weck|wake|screenshot|dunkelmodus|dark ?mode|light ?mode|nächste|vorige)/iu;
-const FREE = ['behave', 'search', 'note', 'remind', 'play', 'find', 'remember', 'translateWeb', 'route', 'weather', 'lookClip'];
+const VERB = /^(?:mach|klick|click|drück|press|schreib|tipp|type|scroll|lad|upload|hilf|help|stell|schalt|öffne|zeig|spiel|start|schließ|beend|setz|dreh|such|find|wechs|sperr|leer|fahr|erinner|notier|merk|lies|übersetz|korrigier|fass|timer|lauter|leiser|geh|werd|tanz|turn|set|show|open|play|close|quit|switch|change|search|google|look|lock|mute|pause|remind|note|remember|take|empty|shut|restart|launch|run|go|read|translate|skip|next|be|become|dance|lautstärke|volume|helligkeit|brightness|weck|wake|screenshot|dunkelmodus|dark ?mode|light ?mode|nächste|vorige)/iu;
+const FREE = ['behave', 'task', 'typeText', 'search', 'note', 'remind', 'play', 'find', 'remember', 'translateWeb', 'route', 'weather', 'lookClip'];
 // The wish to open something is clear, but the sentence is unusual: look for an
 // address or a name that is known. Questions such as "how do I open ..." are not wishes.
 const WISH = /(?<![\p{L}])(?:öffne|öffnen|öffnest|aufmachen|starte|starten|startest|open|launch|visit|besuche)(?![\p{L}])/iu;
@@ -432,7 +452,7 @@ function fromModel(choice, ctx) {
 }
 
 const ON_MAC = typeof process !== 'undefined' && process.platform === 'darwin';
-const NOT_ON_MAC = ['brightness', 'clipHistory'];
+const NOT_ON_MAC = ['brightness', 'clipHistory', 'ytPlay', 'ytUpload', 'click', 'typeText', 'scrollPage', 'task'];
 // Windows words that are called something else on a Mac.
 const macWords = (s) => (ON_MAC ? s.replace(/Windows-Einstellungen/g, 'Systemeinstellungen').replace(/Windows settings/g, 'System Settings').replace(/\bWindows\b(?= (?:auf|to))/g, 'macOS').replace(/Task-Manager|Task Manager|task manager/g, 'Activity Monitor').replace(/Explorer/g, 'Finder').replace(/\bPCs?\b/g, 'Mac').replace(/ms-settings:\S*/g, '') : s);
 // The info line in the chat after something was done: "Opened Chrome".
@@ -450,7 +470,8 @@ const DONE = {
   timer: (c) => L(`Timer gestellt: ${span(c.seconds, 'de')}`, `Set a timer for ${span(c.seconds, 'en')}`), remind: (c) => L(`Erinnerung gestellt: ${span(c.seconds, 'de')}`, `Set a reminder in ${span(c.seconds, 'en')}`), clearTimers: () => L('Alle Timer gelöscht', 'Deleted all timers'),
   behave: (c) => L(`Verhalten gemerkt: ${c.value}`, `Remembered how to behave: ${c.value}`), note: () => L('Notiz gespeichert', 'Saved a note'), openNotes: () => L('Notizdatei geöffnet', 'Opened the notes file'), remember: () => L('Gemerkt', 'Remembered this'), forgetMe: () => L('Alles Gemerkte gelöscht', 'Deleted everything I remembered'),
   clipSum: () => L('Kopierten Text gelesen', 'Read the copied text'), clipExplain: () => L('Kopierten Text gelesen', 'Read the copied text'), clipRead: () => L('Kopierten Text gelesen', 'Read the copied text'), clipFix: () => L('Kopierten Text korrigiert', 'Corrected the copied text'), clipTranslate: () => L('Kopierten Text übersetzt', 'Translated the copied text'),
-  lookClip: () => L('Kopiertes Bild angesehen', 'Looked at the copied picture'), getVision: (c) => L(`${c.value} geladen`, `Downloaded ${c.value}`), ip: () => L('IP-Adresse nachgesehen', 'Looked up your IP address'),
+  ytPlay: () => L('YouTube-Video gestartet', 'Started the YouTube video'), ytUpload: () => L('Video auf YouTube hochgeladen', 'Uploaded the video to YouTube'), task: (c) => L(`Aufgabe erledigt: ${c.value}`, `Finished the task: ${c.value}`),
+  lookClip: () => L('Kopiertes Bild angesehen', 'Looked at the copied picture'), getTaskBrain: (c) => L(`${c.value} geladen`, `Downloaded ${c.value}`), getVision: (c) => L(`${c.value} geladen`, `Downloaded ${c.value}`), ip: () => L('IP-Adresse nachgesehen', 'Looked up your IP address'),
 };
 const cap = (s) => s.replace(/^\p{Ll}/u, (x) => x.toUpperCase());
 // null for things that only answer and change nothing.

@@ -1,4 +1,5 @@
-// Builds the uninstaller of this system into vendor/, from uninstall/.
+// Builds the small helper programs of this system into vendor/: the uninstaller
+// from uninstall/ and, on Windows, the hands from hands/.
 const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..'); const src = path.join(root, 'uninstall');
 if (process.platform === 'win32') {
@@ -10,6 +11,9 @@ if (process.platform === 'win32') {
   fs.writeFileSync(path.join(out, 'cat.ico'), Buffer.concat([head, image]));
   const csc = path.join(process.env.SystemRoot || 'C:\\Windows', 'Microsoft.NET/Framework64/v4.0.30319/csc.exe');
   execFileSync(csc, ['/nologo', '/target:winexe', '/codepage:65001', '/optimize+', `/win32icon:${path.join(out, 'cat.ico')}`, '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Core.dll', `/out:${path.join(out, 'Uninstall Pixpaw.exe')}`, path.join(src, 'Uninstall.cs')], { stdio: 'inherit' });
+  // The part that reads and presses things in other windows.
+  const net = path.join(process.env.SystemRoot || 'C:\\Windows', 'Microsoft.NET/Framework64/v4.0.30319'); const wpf = path.join(net, 'WPF');
+  execFileSync(csc, ['/nologo', '/target:winexe', '/codepage:65001', '/optimize+', `/win32icon:${path.join(out, 'cat.ico')}`, `/lib:${wpf}`, '/r:UIAutomationClient.dll', '/r:UIAutomationTypes.dll', '/r:WindowsBase.dll', '/r:System.Web.Extensions.dll', '/r:System.Core.dll', `/out:${path.join(out, 'Pixpaw Hands.exe')}`, path.join(root, 'hands/Hands.cs')], { stdio: 'inherit' });
   fs.rmSync(path.join(out, 'cat.ico'));
 } else if (process.platform === 'darwin') {
   const out = path.join(root, 'vendor/mac'); const app = path.join(out, 'Uninstall Pixpaw.app'); fs.mkdirSync(out, { recursive: true }); fs.rmSync(app, { recursive: true, force: true });

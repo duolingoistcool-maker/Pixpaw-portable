@@ -38,6 +38,11 @@ function guessLanguage(text) {
   return de > en ? 'de' : en > de ? 'en' : null;
 }
 
+// Whether somebody still means the picture they have just shown. Only then it
+// is looked at again, which takes a while.
+const ABOUT_PICTURE = /(?<![\p{L}])(?:bild(?:es|er)?|foto\p{L}*|screenshot|picture|photo|image|darauf|drauf|siehst du|sieht man|zu sehen|erkennst du|do you see|can you see|in it|on it|farben?|colou?rs?|hintergrund|background|links|rechts|oben|unten|vorne|hinten|left|right|top|bottom|corner|ecke|steht da|does it say|wie viele|how many|trägt|wearing)(?![\p{L}])/iu;
+const aboutPicture = (text) => text.length < 200 && ABOUT_PICTURE.test(text);
+
 // Small models like to play theatre: "(I tilt my head.) Hello!" or "*purrs*".
 // This takes such stage directions out while the text is still arriving.
 class NoTheatre {
@@ -117,4 +122,4 @@ const taskMessages = (id, language, value, text) => [
   { role: 'user', content: text },
 ];
 
-module.exports = { guessLanguage, NoTheatre, Sentences, speakable, systemPrompt, taskMessages };
+module.exports = { aboutPicture, guessLanguage, NoTheatre, Sentences, speakable, systemPrompt, taskMessages };

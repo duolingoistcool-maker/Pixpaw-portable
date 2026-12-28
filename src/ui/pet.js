@@ -4,7 +4,7 @@ const Pet = (() => {
   const canvas = $('body'); const ctx = canvas.getContext('2d'); const fx = $('fx').getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cfg = null; let mode = 'idle'; let scale = 4; let pixels = []; let lastKey = '';
-  let look = { x: 0, y: 0 }; let hearts = []; let happyUntil = 0; let napUntil = 0; let lastUse = Date.now(); let blinkAt = 0; let anim = null; let nextAnim = 0;
+  let look = { x: 0, y: 0 }; let hearts = []; let happyUntil = 0; let napUntil = 0; let lastUse = Date.now(); let blinkAt = 0; let anim = null; let nextAnim = 0; let walking = 0;
 
   /* Each animation gets a = 0..1 and returns pose (for the sprite), y (hop in
      pixels of the pet), and w / h (stretch). */
@@ -41,12 +41,14 @@ const Pet = (() => {
 
   function draw(now) {
     const wall = Date.now();
+    if (walking) lastUse = wall;
     const asleep = mode === 'idle' && !anim && !cfg.acting && (wall < napUntil || wall - lastUse > 240000);
     if (now > blinkAt + 140) blinkAt = now + 2200 + Math.random() * 3500;
     if (!nextAnim) nextAnim = now + 12000;
     if (mode === 'idle' && !asleep && !cfg.acting && now > nextAnim) { nextAnim = now + 14000 + Math.random() * 16000; play(IDLE[Math.floor(Math.random() * IDLE.length)]); }
     if (anim && now - anim.start > ANIMS[anim.name][0]) anim = null;
-    const move = anim ? ANIMS[anim.name][1]((now - anim.start) / ANIMS[anim.name][0]) : {};
+    const steps = Math.floor(now / 170);
+    const move = walking ? { pose: { lookX: walking, lookY: 0, hy: steps % 2, tail: steps % 4 < 2, blink: false }, y: steps % 2 ? 1 : 0 } : anim ? ANIMS[anim.name][1]((now - anim.start) / ANIMS[anim.name][0]) : {};
     const loud = player.loudness(); const happy = wall < happyUntil;
     const breath = !still && Math.sin(now / (asleep ? 1100 : 760)) > 0.2 ? 1 : 0;
     const pose = {
@@ -68,7 +70,7 @@ const Pet = (() => {
   function frame(now) { if (!$('chat').hidden && !document.hidden) draw(now); requestAnimationFrame(frame); }
 
   function size(big) {
-    const next = big ? 6 : 4;
+    const next = Number(document.body.dataset.petSize) || (big ? 6 : 4);
     if (next === scale && canvas.width === Sprites.W * next) return;
     scale = next; canvas.width = Sprites.W * scale; canvas.height = Sprites.H * scale; lastKey = '';
   }
@@ -76,12 +78,12 @@ const Pet = (() => {
   const onPet = (e) => { const r = canvas.getBoundingClientRect(); const row = pixels[Math.floor((e.clientY - r.top) / scale)]; return Boolean(row && row[Math.floor((e.clientX - r.left) / scale)]); };
 
   let lastStroke = 0;
-  canvas.onclick = (e) => {
-    if (!onPet(e)) return;
+  const pat = () => {
     awake(); happyUntil = Date.now() + 1500; burst(3);
     if (!cfg.muted) player.chirp(cfg.species, cfg.volume);
     if (Date.now() - lastStroke > 4000) { lastStroke = Date.now(); pet.signal('stroke'); }
   };
+  if (!document.body.dataset.petSize) canvas.onclick = (e) => { if (onPet(e)) pat(); };
   // The eyes follow the mouse inside the window, if the user wants that.
   addEventListener('mousemove', (e) => {
     if (!cfg) return;
@@ -93,7 +95,7 @@ const Pet = (() => {
 
   return {
     set(next) { const first = !cfg; cfg = next; if (!cfg.follow) look = { x: 0, y: 0 }; if (first) { size(true); requestAnimationFrame(frame); } },
-    size, play, awake,
+    size, play, awake, pat, onPet, walk(dir) { walking = dir; },
     mode(next) { mode = next; if (next !== 'idle') awake(); },
     feel(what) { awake(); if (what === 'praise') { play('love'); burst(8); } else if (what === 'thanks' || what === 'sorry') { play('nod'); burst(2); } else if (what === 'insult') play('sad'); },
     trick(name) { awake(); if (name === 'nap') napUntil = Date.now() + 600000; else play(name); },

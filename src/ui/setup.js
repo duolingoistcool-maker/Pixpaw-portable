@@ -177,7 +177,7 @@ function micView() {
 }
 
 /* ---- character ---- */
-const check = (key, label, hint, vars) => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: cfg[key], onchange: (e) => save({ [key]: e.target.checked }) }), el('div', {}, t(label, vars), hint && el('small', {}, t(hint, vars))));
+const check = (key, label, hint, vars = { name: cfg.name }) => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: cfg[key], onchange: (e) => save({ [key]: e.target.checked }) }), el('div', {}, t(label, vars), hint && el('small', {}, t(hint, vars))));
 function characterView() {
   const name = { name: cfg.name }; const words = t('traits');
   const toggle = (id) => async () => { const on = cfg.traitsNow.includes(id); const next = on ? cfg.traitsNow.filter((x) => x !== id) : [...cfg.traitsNow, id].slice(-3); if (next.length) { await save({ traits: next }); render(); } };
@@ -203,11 +203,12 @@ function generalView() {
   const name = { name: cfg.name };
   return [el('h1', {}, t('stepGeneral')),
     el('div', { class: 'field', style: 'margin-top:16px' }, el('label', { for: 'ui' }, t('language')), el('select', { id: 'ui', onchange: (e) => setLanguage(e.target.value) }, ...[['en', 'English'], ['de', 'Deutsch']].map(([v, n]) => el('option', { value: v, selected: cfg.uiLang === v }, n)))),
+    cfg.hands && el('h2', {}, t('handsHead')), cfg.hands && el('p', { class: 'hint' }, t('handsText', name)),
     el('h2', {}, t('safetyHead')), check('guard', 'guard', 'guardHint', name), check('trust', 'trust', 'trustHint', name),
     el('h2', {}, t('chatsHead')), check('keepChats', 'keepChats', 'keepChatsHint'),
     el('p', { style: 'margin-top:12px' }, wipe ? el('span', { class: 'pair', style: 'margin:0' }, el('button', { class: 'red', id: 'wipeYes', onclick: async () => { wipe = false; await pet.call('chats-clear'); extraVoice = t('chatsGone'); render(); } }, t('chatsWipeYes')), el('button', { onclick: () => { wipe = false; render(); } }, t('cancel'))) : el('button', { id: 'wipe', onclick: () => { wipe = true; render(); } }, t('chatsWipe'))),
-    el('h2', {}, t('startHead')), check('autostart', 'autostart'), check('background', 'background', 'backgroundHint'), check('talkKey', 'talkKey', 'talkKeyHint', { hot: `${cfg.mac ? 'Control' : cfg.uiLang === 'de' ? 'Strg' : 'Ctrl'}+${cfg.uiLang === 'de' ? 'Umschalt+Leertaste' : 'Shift+Space'}` }),
-  ];
+    el('h2', {}, t('startHead')), check('autostart', 'autostart'), check('walk', 'walk', 'walkHint', name), check('talkKey', 'talkKey', 'talkKeyHint', { hot: `${cfg.mac ? 'Control' : cfg.uiLang === 'de' ? 'Strg' : 'Ctrl'}+${cfg.uiLang === 'de' ? 'Umschalt+Leertaste' : 'Shift+Space'}` }),
+  ].filter(Boolean);
 }
 
 /* ---- about ---- */
@@ -243,6 +244,7 @@ function removeView() {
 
 /* ---- brain ---- */
 const choice = (key, label, options) => el('div', { class: 'field' }, el('label', { for: key }, t(label)), el('select', { id: key, onchange: (e) => save({ [key]: typeof options[0][0] === 'number' ? Number(e.target.value) : e.target.value }) }, ...options.map(([v, k]) => el('option', { value: v, selected: cfg[key] === v }, t(k)))));
+let taskBrain = null;
 function brainView() {
   if (!hw) return [el('h1', {}, t('brainHead')), el('p', { class: 'hint' }, t('searching'))];
   const gb = (n) => (n < 1 ? `${Math.round(n * 1000)} MB` : `${n.toFixed(1).replace('.', cfg.uiLang === 'de' ? ',' : '.')} GB`);
@@ -254,6 +256,8 @@ function brainView() {
       el('div', {}, el('b', {}, t(p.kind)), p.kind === 'fastest' && el('em', {}, t('recommended'))), el('code', {}, `${p.id}  ${gb(p.sizeGB)}`), el('span', {}, t(p.kind + 'Text'))))),
     others.length > 0 && el('div', { class: 'field', style: 'grid-template-columns:auto 1fr' }, el('label', { for: 'om' }, t('installedModel')), el('select', { id: 'om', onchange: async (e) => { await save({ model: e.target.value || hw.picks[0].id }); render(); } },
       el('option', { value: '' }, t('none')), ...others.map((m) => el('option', { value: m, selected: cfg.model === m }, m)))),
+    ...(setup || !cfg.hands ? [] : [el('h2', {}, t('taskModel')), el('div', { class: 'pair', style: 'align-items:center' }, el('span', {}, (taskBrain && taskBrain.now) || t('taskModelNone')),
+      taskBrain && taskBrain.now !== taskBrain.best.id && el('button', { id: 'taskGet', disabled: taskBrain.busy, onclick: async () => { taskBrain.busy = true; render(); try { await pet.call('task-model-get'); } catch (err) { extraVoice = plainError(err); } taskBrain = await pet.call('task-model'); render(); } }, taskBrain.busy ? taskBrain.busy === true ? t('working') : taskBrain.busy : t('taskModelGet', { v: taskBrain.best.id, gb: taskBrain.best.sizeGB })))]),
     ...(setup ? [] : [el('h2', {}, t('answersHead')),
       choice('answers', 'answersLength', [['short', 'lenShort'], ['normal', 'lenNormal'], ['long', 'lenLong']]),
       el('div', { class: 'field' }, el('label', { for: 'creative' }, t('creative')), el('div', { class: 'slide' }, t('creativeLow'), el('input', { id: 'creative', type: 'range', min: 0.1, max: 1.2, step: 0.1, value: cfg.creative, onchange: (e) => save({ creative: Number(e.target.value) }) }), t('creativeHigh'))),
@@ -277,7 +281,9 @@ function jobView() {
     el('ul', { class: 'jobs' }, ...Object.keys(jobs).map(jobRow)),
   ].filter(Boolean);
 }
-pet.on('job', ({ job, ...rest }) => { if (jobs && jobs[job]) { jobs[job] = rest; render(); } });
+pet.on('job', ({ job, ...rest }) => {
+  if (job === 'task') { if (taskBrain) { taskBrain.busy = `${Math.floor(100 * rest.done / rest.total)} %`; if ($('taskGet')) $('taskGet').textContent = taskBrain.busy; } return; }
+  if (jobs && jobs[job]) { jobs[job] = rest; render(); } });
 
 async function finish() {
   stopMeter(); jobs = {}; finished = false;
@@ -316,6 +322,7 @@ function go(i) {
   step = i; extraVoice = null; wipe = false; $('view').scrollTop = 0; render();
   if (at('mic')) startMeter();
   if (at('voice') && !voices) loadVoices();
+  if (at('brain') && !setup && cfg.hands && !(taskBrain && taskBrain.busy)) pet.call('task-model').then((x) => { taskBrain = x; render(); }).catch(() => {});
   if (at('brain') && !hw) Promise.all([pet.call('hardware'), pet.call('models').catch(() => [])]).then(async ([h, m]) => {
     hw = h; models = m;
     if (!cfg.model) await save({ model: hw.picks[0].id });
@@ -323,7 +330,7 @@ function go(i) {
   });
 }
 $('back').onclick = () => { if (jobs) { jobs = null; render(); } else go(step - 1); };
-$('next').onclick = () => { if (jobs && finished) { jobs = null; finished = false; setup = false; step = 0; show('chat'); } else if (jobs || !setup || at('brain')) finish(); else go(step + 1); };
+$('next').onclick = () => { if (jobs && finished) { jobs = null; finished = false; setup = false; step = 0; show('chat'); window.close(); } else if (jobs || !setup || at('brain')) finish(); else go(step + 1); };
 let before = {};
 const nothingToInstall = () => cfg.model === before.model && (!cfg.mic || cfg.micReady) && (!cfg.voice || cfg.installed.includes(cfg.voice));
 async function setLanguage(next) { cfg.uiLang = next; t = I18n.make(next); if (!cfg.voice) lang = null; await save({ ui: next }); render(); }
