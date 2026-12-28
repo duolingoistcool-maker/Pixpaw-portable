@@ -8,6 +8,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix: { os: [windows-latest, macos-15, macos-15-intel] }
     runs-on: ${{ matrix.os }}
     steps:
@@ -30,6 +31,9 @@ jobs:
           retention-days: 3
   draft:
     needs: build
+    # GitHub sometimes has no Mac with an Apple chip free. The draft is made
+    # anyway, and "Re-run failed jobs" adds the missing file later.
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,8 +41,16 @@ jobs:
         with: { path: files, merge-multiple: true }
       - name: Checksums and draft release
         run: |
-          cd files && sha256sum Pixpaw-* > SHA256SUMS.txt && cat SHA256SUMS.txt && cd ..
+          ls files/Pixpaw-Setup-*.exe files/Pixpaw-*-x64.dmg
           v="v$(node -p "require('./package.json').version")"
-          gh release create "$v" files/* --draft --target "$GITHUB_SHA" --title "Pixpaw $v" --notes-file docs/RELEASE.md
+          cp docs/RELEASE.md notes.md
+          ls files/*-arm64.dmg || printf '\n**The file for Macs with an Apple chip is not here yet, it will be added.**\n' >> notes.md
+          (cd files && sha256sum Pixpaw-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          if gh release view "$v" > /dev/null 2>&1; then
+            gh release upload "$v" files/* --clobber
+            gh release edit "$v" --notes-file notes.md
+          else
+            gh release create "$v" files/* --draft --target "$GITHUB_SHA" --title "Pixpaw $v" --notes-file notes.md
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
